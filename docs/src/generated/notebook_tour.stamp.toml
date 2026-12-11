@@ -1,20 +1,20 @@
 # Written by `notebooks/build.jl --docs-page`; checked by notebooks/tour_stamp.jl
 # (docs/make.jl and the pre-push hook tour-page-stamp). Do not edit by hand.
-commit = "4e56c50246eb2ac6b74ffbae0632e1d40552ed06"
+commit = "4ac475b11514e11a10974da103c972cf94f1acd2"
 generated = "2026-12-11"
 julia = "1.13.5"
 package_version = "1.0.0"
 quick = false
 threads = 32
-uncommitted = [".github/workflows/CI.yml", ".github/workflows/Notebook.yml", ".github/workflows/PublishNotebook.yml", "CHANGELOG.md", "CITATION.cff", "CI_CD_PLAN.md", "CONTRIBUTING.md", "JULIA_IMPROVEMENTS_AND_FRAMEWORKS.md", "JULIA_PORT_FINDINGS.md", "JULIA_REWRITE_PLAN.md", "Project.toml", "README.md", "benchmark/benchmarks.jl", "benchmark/timing/Project.toml", "benchmark/timing/collect.jl", "benchmark/timing/julia/bench_constraints.jl", "benchmark/timing/julia/bench_model.jl", "benchmark/timing/julia/bench_sampling.jl", "benchmark/timing/julia/startup_probe.jl", "benchmark/timing/lib/analysis_julia.jl", "docs/Project.toml", "docs/make.jl", "docs/src/api.md", "docs/src/api/analysis.md", "docs/src/api/constraints.md", "docs/src/api/data.md", "docs/src/api/internals.md", "docs/src/api/model.md", "docs/src/api/parameters.md", "docs/src/api/sampling.md", "docs/src/index.md", "docs/src/model.md", "docs/src/parameters.md", "docs/src/porting_notes.md", "docs/src/testing.md", "notebooks/Project.toml", "notebooks/build.jl", "notebooks/setup.jl", "notebooks/test_notebook.jl", "notebooks/tour.jl", "notebooks/tour_helpers.jl", "scripts/analysis_main.jl", "src/GeocarbPrecalibration.jl", "src/io/outputs.jl", "src/model/geocarb.jl", "src/model/result.jl", "src/parameters/constant_params.jl", "src/parameters/options.jl", "src/parameters/time_forcings.jl", "src/precalibration/config.jl", "src/precalibration/run.jl", "test/fixtures/README.md", "test/fixtures/generate_fortran_fixtures.jl", "test/jet.jl", "test/legacy_comparison/README.md", "test/legacy_comparison/compare.jl", "test/legacy_comparison/plot_comparison.jl", "test/model/test_climate.jl", "test/model/test_types.jl", "test/quality/api/ExperimentConfig_fields.txt", "test/quality/api/GeocarbResult_fields.txt", "test/quality/api/ModelOptions_fields.txt", "test/quality/api/exported.txt", "test/quality/api/public_not_exported.txt", "test/quality/api/toml_grid_keys.txt", "test/quality/api/toml_keys.txt", "test/quality/test_api.jl", "test/regression/test_fortran_golden.jl", "test/runtests.jl", "test/workflow/test_analysis.jl", "test/workflow/test_precalibration.jl"]
+uncommitted = []
 
 [package_inputs]
 files = 123
-sha256 = "96c84f74a007ef871000d3856c15cf97e604c780f6d1c5d9e8d7f8d54a4b2cbe"
+sha256 = "a2875574371e259b1bc9e0eac60e75fbdf538d19eae681744f357703c7bfd69b"
 
 [[page_sources]]
 path = "notebooks/tour.jl"
 sha256 = "e3337ffbb67078e81f9f5c43adb5f8f7e584ccf1398216a9290e73701d49a1a2"
 [[page_sources]]
 path = "notebooks/tour_helpers.jl"
-sha256 = "bce101a00d98749971b448c5e5eedbbe853bebc451d04a9952b1fcbe4a3a69a8"
+sha256 = "26233ea7e3650af624895e1798cce1c534032159e0f81fb6ed2fa3ce31ae2a6e"
