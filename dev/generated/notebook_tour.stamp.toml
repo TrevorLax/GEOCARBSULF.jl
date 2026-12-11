@@ -1,20 +1,20 @@
 # Written by `notebooks/build.jl --docs-page`; checked by notebooks/tour_stamp.jl
 # (docs/make.jl and the pre-push hook tour-page-stamp). Do not edit by hand.
-commit = "34edaaae10312eedd5507b8006cc6a7642d74379"
-generated = "2026-12-04"
-julia = "1.12.7"
-package_version = "0.1.0"
+commit = "4ac475b11514e11a10974da103c972cf94f1acd2"
+generated = "2026-12-11"
+julia = "1.13.5"
+package_version = "1.0.0"
 quick = false
 threads = 32
-uncommitted = [".gitignore", "AI_USAGE.md", "CHANGELOG.md", "CITATION.cff", "CI_CD_PLAN.md", "JULIA_IMPROVEMENTS_AND_FRAMEWORKS.md", "notebooks/build.jl", "notebooks/tour.jl", "notebooks/tour_helpers.jl"]
+uncommitted = []
 
 [package_inputs]
-files = 115
-sha256 = "a5a715514269eeeb77940f4a4adaf57ac626d4753549d2a94f99bcf48b7e934b"
+files = 123
+sha256 = "a2875574371e259b1bc9e0eac60e75fbdf538d19eae681744f357703c7bfd69b"
 
 [[page_sources]]
 path = "notebooks/tour.jl"
-sha256 = "f486712caa1c4d1a2c93de65f1c99d93168c5970010b645bb3aae4eddaf8803e"
+sha256 = "e3337ffbb67078e81f9f5c43adb5f8f7e584ccf1398216a9290e73701d49a1a2"
 [[page_sources]]
 path = "notebooks/tour_helpers.jl"
-sha256 = "f3d7486d5beefb2f2418c5da93195b29fd4518bce19e5eb2c46ecab96c5605ee"
+sha256 = "26233ea7e3650af624895e1798cce1c534032159e0f81fb6ed2fa3ce31ae2a6e"
