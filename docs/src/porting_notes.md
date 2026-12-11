@@ -93,8 +93,8 @@ documentation describes behaviour only and this table is the one place to update
 | `subsample_indices` | | `analysis_and_plots.R:84-88` |
 | [`prior_posterior_table`](@ref) | | `analysis_and_plots.R:485-537` |
 | [`correlation_screen`](@ref) | | `analysis_and_plots.R:553-656` |
-| [`acf_quantiles`](@ref) | | `analysis_and_plots.R:660-707` |
-| [`survival_curve`](@ref) | | `analysis_supplemental_experiments.R:244-252` |
+| [`acf_quantiles`](@ref GeocarbPrecalibration.acf_quantiles) | | `analysis_and_plots.R:660-707` |
+| [`survival_curve`](@ref GeocarbPrecalibration.survival_curve) | | `analysis_supplemental_experiments.R:244-252` |
 
 Code comments inside function bodies still cite Fortran lines next to the expressions
 they reproduce; they are notes for maintainers and do not appear in the documentation.
