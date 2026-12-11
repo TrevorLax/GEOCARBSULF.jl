@@ -1,5 +1,5 @@
 # Build the documentation (HTML + doctests):
-#   julia --project=docs -e 'using Pkg; Pkg.develop(path="."); Pkg.instantiate()'
+#   julia --project=docs -e 'using Pkg; Pkg.instantiate()'   (docs/Project.toml points at this checkout)
 #   julia --project=docs docs/make.jl
 #
 # Environment variables:

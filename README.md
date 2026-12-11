@@ -139,7 +139,7 @@ paper/          JOSS paper (paper.md, paper.bib)
 
 The documentation is online at <https://OWNER.github.io/GeocarbPrecalibration.jl/stable/>.
 To build it locally, with all doctests, run `julia --project=docs docs/make.jl` (after
-`Pkg.develop(path=".")` in the docs environment). Start with [the model](docs/src/model.md),
+`Pkg.instantiate()` in the docs environment). Start with [the model](docs/src/model.md),
 [precalibration](docs/src/precalibration.md), [experiments](docs/src/experiments.md)
 and the [porting notes](docs/src/porting_notes.md).
 

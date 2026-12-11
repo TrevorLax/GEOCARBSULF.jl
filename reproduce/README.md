@@ -9,7 +9,7 @@ holds the environment the paper's experiments were run with.
 and with the Julia version, that run the paper's experiments:
 
 ```sh
-julia --project=reproduce -e 'using Pkg; Pkg.develop(path="."); Pkg.instantiate()'
+julia --project=reproduce -e 'using Pkg; Pkg.instantiate()'
 julia --project=reproduce -t auto scripts/run_experiment.jl experiments/main/grid.toml
 git add reproduce/Manifest.toml
 ```
