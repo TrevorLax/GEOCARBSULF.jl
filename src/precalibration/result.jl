@@ -165,13 +165,25 @@ function Base.show(io::IO, ::MIME"text/plain", res::PrecalibrationResult)
     )
 end
 
+# Whether result `r` was computed with legacy-compatible model options: its provenance
+# entry, or (for files written before version 1.0) `is_legacy` of its stored options.
+function _legacy_compatible(r::PrecalibrationResult)
+    v = get(r.provenance, "legacy_compatible", nothing)
+    v === nothing || return v == "true"
+    m = get(r.config, "model", nothing)
+    return is_legacy(m === nothing ? ModelOptions() : model_options_from_dict(m))
+end
+
 """
     merge_results(results; tag = results[1].tag) -> PrecalibrationResult
 
 Concatenate the accepted samples of several results on the same age grid, for example
 the three seeds of the 30 % CO2 + temperature experiment, as the R analysis did.
 `n_simulated` and `n_evaluated` are summed; covariances are kept only if every result
-has them.
+has them. The provenance keeps each part's entries as `part<i>_<key>` and records
+`"legacy_compatible"` as `"true"` only if every part is legacy compatible (see
+[`is_legacy`](@ref)); for a part without that entry (a file written before version 1.0)
+it is worked out from the part's stored model options.
 """
 function merge_results(results::AbstractVector{PrecalibrationResult}; tag::AbstractString=first(results).tag)
     isempty(results) && throw(ArgumentError("nothing to merge"))
@@ -182,7 +194,10 @@ function merge_results(results::AbstractVector{PrecalibrationResult}; tag::Abstr
         r.forcing_names == r1.forcing_names || throw(ArgumentError("forcing names differ"))
     end
     covs = all(r -> r.covariances !== nothing, results) ? cat((r.covariances for r in results)...; dims=3) : nothing
-    prov = Dict{String,String}("merged_from" => join((r.tag for r in results), ", "))
+    prov = Dict{String,String}(
+        "merged_from" => join((r.tag for r in results), ", "),
+        "legacy_compatible" => string(all(_legacy_compatible, results)),
+    )
     for (i, r) in enumerate(results), (k, v) in r.provenance
         prov["part$(i)_$k"] = v
     end

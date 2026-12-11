@@ -136,7 +136,7 @@ the newest release.
 """
 function julia_version_check()
     v = VERSION
-    if v < v"1.13"
+    if Base.thisminor(v) < v"1.13"     # thisminor: 1.13 pre-releases (1.13.0-rc1) count as 1.13
         return callout(
             :danger,
             "Julia $v is older than 1.13, the oldest version the package supports. Install the current " *

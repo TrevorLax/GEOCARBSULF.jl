@@ -210,11 +210,11 @@ The fields of [`ModelOptions`](@ref) fall into three groups:
 | group | fields | legacy when |
 |:--|:--|:--|
 | inputs of the legacy code | `iteration_threshold`, `gym_angio_transition`, `gym_factor`, `dT2X_ramp` | always: the Fortran takes them as arguments |
-| values hard-coded in the Fortran | `dt`, `glacial_intervals`, `dT2X_ramp_interval`, `convergence_tol`, `newton_damping`, `newton_shrink`, `rco2_bounds`, `present_day_o2_percent`, `present_day_rco2` | at their default values |
+| values hard-coded in the Fortran | `dt`, `glacial_intervals`, `dT2X_ramp_interval`, `convergence_tol`, `newton_damping`, `newton_shrink`, `rco2_bounds`, `present_day_o2_percent`, `present_day_rco2` | at their default values (`glacial_intervals` in any order) |
 | fixes of legacy quirks | `corrected_newton_derivative` (F-01), `float64_literals` (F-05), `report_nan_target` (F-33), `unified_vascular_blend` (F-10) | `false` |
 
 Every precalibration result records `is_legacy(cfg.model)` as `"legacy_compatible"` in
-its provenance. The check covers the model only: the precalibration workflow (samplers,
+its provenance; a merged result records `"true"` only if every part is legacy compatible. The check covers the model only: the precalibration workflow (samplers,
 chunking, acceptance rules) is not part of the legacy contract.
 
 # Examples
@@ -232,8 +232,12 @@ false
 """
 function is_legacy(o::ModelOptions)
     return all(f -> !getfield(o, f), LEGACY_FIX_FLAGS) &&
-           all(f -> isequal(getfield(o, f), getfield(DEFAULT_MODEL_OPTIONS, f)), FORTRAN_FIXED_OPTIONS)
+           all(f -> _same_option(f, getfield(o, f), getfield(DEFAULT_MODEL_OPTIONS, f)), FORTRAN_FIXED_OPTIONS)
 end
+
+# Whether two values of option `f` mean the same. `glacial_intervals` is a set of
+# intervals: their order and repeats do not change the model.
+_same_option(f::Symbol, a, b) = f === :glacial_intervals ? Set(a) == Set(b) : isequal(a, b)
 
 """
     model_options_from_dict(d::AbstractDict) -> ModelOptions

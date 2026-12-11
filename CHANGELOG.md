@@ -27,19 +27,23 @@ computed before, and no tolerance, fixture or file under `legacy/` changed.
   `fortran_single_literals = true`. Write the new name in `[model]` tables. The old
   name is still read, converted to `float64_literals = !value` with a warning, so that
   configurations stored in earlier result files can be rebuilt. The
-  benchmark's M5 rows are named `float64_literals=…` (timing results from earlier runs
-  use the old names). The comparison report and figure 09 use the new name.
+  benchmark's M5 rows are named `float64_literals=…`; `collect.jl` leaves rows with
+  the old names out of check H8 and says so when no renamed baseline row exists. The comparison report and figure 09 use the new name.
 - **New `is_legacy(o::ModelOptions)`** (exported): `true` when the options reproduce
   the legacy code. Every `ModelOptions` field is in exactly one of three groups (fix
   flags, values hard-coded in the Fortran, inputs of the legacy code), and a test fails
   if a new field is not classified. Every precalibration result records
-  `"legacy_compatible" => "true"/"false"` in its provenance. The legacy comparison now
-  runs the default options, `ModelOptions()`, and checks that they and the supplemental
-  variants are legacy.
+  `"legacy_compatible" => "true"/"false"` in its provenance; `merge_results` records
+  `"true"` only if every part is legacy compatible (worked out from the stored model
+  options for parts saved before 1.0). `glacial_intervals` compare as a set, so the
+  default intervals in another order or repeated are still legacy. The legacy
+  comparison now runs the default options, `ModelOptions()`, and checks that they and
+  the supplemental variants are legacy.
 - **Julia 1.13 or newer** (was 1.10): the `[compat]` floor of the package, docs,
   notebook and benchmark environments; CI and the notebook workflow test 1.13 and the
   newest release; the published notebook runs on 1.13.4; `setup-this-computer.ps1`
-  installs juliaup's `release` channel. The notebook's Julia 1.10 support code
+  installs juliaup's `release` channel. The notebook's version check accepts 1.13
+  pre-releases. The notebook's Julia 1.10 support code
   (`JULIA_110_STATUS`) is removed. Local manifests resolved with Julia 1.12
   need `Pkg.resolve()`; only `tools/format/Manifest.toml` is committed, and the
   formatter environment keeps its own Julia bound.

@@ -240,4 +240,11 @@
     # merging results
     m = merge_results([res, few])
     @test n_accepted(m) == n + 5 && m.n_simulated == 80 && m.n_evaluated == res.n_evaluated + few.n_evaluated
+    # a merged result is legacy compatible only if every part is
+    @test m.provenance["legacy_compatible"] == "true"
+    @test merge_results([res, res64]).provenance["legacy_compatible"] == "false"
+    # parts from before version 1.0 have no entry: it is worked out from their model options
+    pre1(r) = (o=deepcopy(r); delete!(o.provenance, "legacy_compatible"); o)
+    @test merge_results([pre1(res), few]).provenance["legacy_compatible"] == "true"
+    @test merge_results([res, pre1(res64)]).provenance["legacy_compatible"] == "false"
 end

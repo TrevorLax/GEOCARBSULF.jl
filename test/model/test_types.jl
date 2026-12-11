@@ -132,6 +132,9 @@ end
     @test !is_legacy(ModelOptions(; convergence_tol=1e-6))
     @test !is_legacy(ModelOptions(; dt=5.0))
     @test !is_legacy(ModelOptions(; glacial_intervals=[(260.0, 330.0)]))
+    # the glacial intervals are a set: order and repeats do not matter
+    @test is_legacy(ModelOptions(; glacial_intervals=[(-Inf, 40.0), (260.0, 330.0)]))
+    @test is_legacy(ModelOptions(; glacial_intervals=[(260.0, 330.0), (-Inf, 40.0), (260.0, 330.0)]))
     @test !is_legacy(ModelOptions(; dT2X_ramp_interval=(120.0, 40.0)))
     @test !is_legacy(ModelOptions(; present_day_rco2=(0.7, 1.3)))
 end
