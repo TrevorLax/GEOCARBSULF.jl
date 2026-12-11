@@ -4,6 +4,7 @@
 #   S2  input set-up: first call and warm
 #   S3  first model call (includes compilation) and a warm call
 t_using = @elapsed using GeocarbPrecalibration
+using GeocarbPrecalibration: datapath
 include(joinpath(@__DIR__, "..", "lib", "common.jl"))
 job = read_job(ARGS[1])
 w = RawWriter(job)

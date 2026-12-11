@@ -25,12 +25,16 @@
 #     failure (finding F-08), and there 1-ulp differences between maths libraries grow
 #     up to 9.0e-6 relative so far. Even two builds of the same Fortran differ there.
 #
-# The comparison uses ModelOptions(fortran_single_literals = true), i.e. the literals
-# of the compiled code (finding F-05). Float64 literals are reported for information.
+# The comparison runs the model with its default options, `ModelOptions()`: the 1.x
+# contract is that the defaults reproduce the legacy code (see CONTRIBUTING.md,
+# "Versioning"). The defaults include the single-precision literals of the compiled
+# code (`float64_literals = false`, finding F-05). Float64 literals are reported for
+# information.
 
 using Test
 using GeocarbPrecalibration
 using GeocarbPrecalibration: @sprintf, parse_number, quantile_from_cdf, _legacy_percent_outbound_shifted
+using GeocarbPrecalibration: datapath
 const GP = GeocarbPrecalibration
 include(joinpath(@__DIR__, "fortran_ffi.jl"))
 
@@ -286,7 +290,9 @@ function compare_with_legacy(
 
     # 3. model on the legacy samples ----------------------------------------------------
     samples = legacy_samples(dir, age)
-    say("3. model outputs for $(length(samples)) samples drawn by the R code (fortran_single_literals = true)")
+    say(
+        "3. model outputs for $(length(samples)) samples drawn by the R code (default options, float64_literals = false)",
+    )
     _, Rco2 = read_matrix(joinpath(dir, "legacy_co2.csv"))
     _, Ro2 = read_matrix(joinpath(dir, "legacy_o2.csv"))
     _, Rtemp = read_matrix(joinpath(dir, "legacy_temp_plus15.csv"))
@@ -301,7 +307,8 @@ function compare_with_legacy(
             count(i -> all(isfinite, view(Rco2, i, :)), axes(Rco2, 1))
         ),
     )
-    opt = ModelOptions(; fortran_single_literals=true)
+    opt = ModelOptions()             # the defaults are what the 1.x contract promises
+    @test is_legacy(opt)
     o = julia_outputs(samples, opt)
     jdir = mkpath(joinpath(dir, "julia"))
     write_matrix(joinpath(jdir, "julia_co2.csv"), o.co2)
@@ -313,7 +320,7 @@ function compare_with_legacy(
     region_checks!("temperature + 15", o.temp .+ 15, Rtemp, post, age, o)
 
     # Float64 literals: information only (finding F-05)
-    o64 = julia_outputs(samples, ModelOptions(; fortran_single_literals=false))
+    o64 = julia_outputs(samples, ModelOptions(; float64_literals=true))
     write_matrix(joinpath(jdir, "julia_co2_float64_literals.csv"), o64.co2)
     flips = count(isinf.(o64.co2) .!= isinf.(Rco2))
     clean_rel = [relative_difference(o64.co2[I], Rco2[I]) for I in CartesianIndices(Rco2) if !post[I]]
@@ -362,9 +369,8 @@ function compare_with_legacy(
     say("6. supplemental-experiment variants (run_geocarb_supp.f90)")
     for (k, nm) in enumerate(names_supp)
         beg, en, gym, dT2X = SC[k, :]
-        sopt = ModelOptions(;
-            gym_angio_transition=(beg, en), gym_factor=gym, dT2X_ramp=dT2X >= 0, fortran_single_literals=true
-        )
+        sopt = ModelOptions(; gym_angio_transition=(beg, en), gym_factor=gym, dT2X_ramp=dT2X >= 0)
+        @test is_legacy(sopt)         # supplemental variants are inputs of the legacy code
         _, Sco2 = read_matrix(joinpath(dir, "legacy_supp_$(nm)_co2.csv"))
         _, So2 = read_matrix(joinpath(dir, "legacy_supp_$(nm)_o2.csv"))
         _, Stemp = read_matrix(joinpath(dir, "legacy_supp_$(nm)_temp.csv"))

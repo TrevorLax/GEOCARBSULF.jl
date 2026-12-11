@@ -39,7 +39,7 @@ exists, so Documenter has deployed at least once.
 1. Check that the GitHub settings in section 7 are actually applied. I couldn't see
    repository settings or Actions run results from here.
 2. Complete the JOSS and release items: placeholders, `AI_USAGE.md` TODOs, the paper,
-   tagging `v0.1.0`, and Zenodo.
+   tagging `v1.0.0`, and Zenodo.
 
 ---
 
@@ -107,7 +107,7 @@ Hooks are a convenience, not a guarantee: they're installed per clone, and
 
 | workflow | trigger | required check | purpose |
 |:--|:--|:--|:--|
-| `CI.yml` | push, PR, `v*` tags | **CI result** | `Pkg.test()` on Ubuntu, macOS and Windows × Julia 1.10 and 1; a 4-thread job; a `pre` job allowed to fail; Codecov from one cell; one aggregate job gives a stable check name |
+| `CI.yml` | push, PR, `v*` tags | **CI result** | `Pkg.test()` on Ubuntu, macOS and Windows × Julia 1.13 and 1; a 4-thread job; a `pre` job allowed to fail; Codecov from one cell; one aggregate job gives a stable check name |
 | `Legacy.yml` | push (all branches), PR, dispatch, `workflow_call` | **Legacy comparison** | the live R/Fortran comparison on the pinned toolchain, then the fixture-provenance check (section 5.3). Input `latest: true` switches to `ubuntu-latest`, the newest R release and the newest CRAN |
 | `Docs.yml` | push, tags, PR | **Documentation** | docstring doctests, then `docs/make.jl` (strict, manual doctests, `checkdocs = :exports`); deploys to `gh-pages` with `GITHUB_TOKEN`; checkout without persisted credentials |
 | `Format.yml` | push, PR | **Formatting** | `format("."; overwrite = false)` with `--project=tools/format` |
@@ -218,7 +218,7 @@ It was tested on 25 scenarios covering every rule, with both outcomes, under Jul
 | tool | version / note |
 |:--|:--|
 | Git for Windows | any recent version (`%(trailers:…)` log formats need git ≥ 2.24) |
-| Julia | through `juliaup`; the dev machine used 1.12.5; the package needs ≥ 1.10 |
+| Julia | through `juliaup`; the dev machine used 1.12.5 until 1.0.0; the package needs ≥ 1.13 (the stable release when 1.0.0 was prepared) |
 | R | **4.6.1** (matches CI), plus **Rtools 4.5**, so `R CMD SHLIB` can compile the legacy Fortran. The compiled `.dll`/`.o` files are git-ignored and are built on the first comparison run |
 | uv | for installing prek (`uv tool install prek==0.5.10`); `pipx` also works |
 
@@ -370,8 +370,8 @@ pass` (85 `@test`s); the docs build without errors.
 - [ ] Finish `paper/paper.md`: author block, *State of the field*, *Research impact
       statement*, *AI usage disclosure* (matching `AI_USAGE.md`), funding. Check the
       current JOSS guidelines, then download and proofread the PDF from `Paper.yml`.
-- [ ] Release: mark `## 0.1.0` as released, make sure the `Project.toml` and
-      `CITATION.cff` versions agree, and tag and push `v0.1.0`. Then add the Zenodo DOI to
+- [ ] Release: mark `## 1.0.0` as released, make sure the `Project.toml` and
+      `CITATION.cff` versions agree, and tag and push `v1.0.0`. Then add the Zenodo DOI to
       `CITATION.cff` and the README badge, and submit at <https://joss.theoj.org>.
 - [ ] After acceptance: make the JOSS article the `preferred-citation`; add the badge.
 

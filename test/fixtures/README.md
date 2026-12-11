@@ -46,8 +46,8 @@ overwrites the shipped files.
 
 ## How the golden test judges a fixture
 
-The test runs Julia with `fortran_single_literals = true` (the v1 default) for every
-label except `real8`, which uses `false`. For each quantity it requires
+The test runs Julia with `float64_literals = false` (the 1.x default) for every
+label except `real8`, which uses `true`. For each quantity it requires
 
 * the positions of `inf`/`NaN` to be identical (same steps fail);
 * values **before** a run's first failed step to agree within `rtol = 1e-8`;

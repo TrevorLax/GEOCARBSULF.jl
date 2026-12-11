@@ -44,6 +44,8 @@ accept failed runs in the R code (finding F-04; see `reject_failed_runs`).
 For example, the "gym+timing+dT2X" experiment is
 
 ```jldoctest
+julia> using GeocarbPrecalibration: datapath
+
 julia> table = read_prior_table(datapath("GEOCARB_input_summaries_calib_all.csv"));
 
 julia> f = read_time_arrays(datapath("GEOCARB_input_arrays_NewDegassing.csv")).center;
@@ -56,15 +58,25 @@ julia> succeeded(r), round(r.co2[end]; digits = 1)
 (true, 243.6)
 ```
 
-Two options control numerics that deliberately follow the legacy code by default:
+Four options switch on fixes of known quirks of the legacy code. Each is named after
+its fix and is `false` by default, which reproduces the legacy code; see
+`CONTRIBUTING.md` ("Versioning") for the rules, and [`is_legacy`](@ref) to check a set
+of options:
 
-- `fortran_single_literals` (default `true`) rounds the decimal literals of the
-  Fortran (`0.01, 0.9, 0.2, 0.7, 0.6, 0.8, 1.2`, `log(2.0)`) to single precision, as
-  gfortran does, so the default reproduces the compiled legacy code up to library
-  rounding. `false` uses Float64 literals; this is a *model change* (it flips the
-  pass/fail outcome of about 10 % of prior draws), not a precision improvement.
-- `corrected_newton_derivative` (default `false`); `true` uses the exact Newton
-  derivative before 380 Ma (finding F-01).
+- `float64_literals` uses the Float64 values of the Fortran's decimal literals
+  (`0.01, 0.9, 0.2, 0.7, 0.6, 0.8, 1.2`, `log(2.0)`). The default `false` rounds them
+  to single precision, as gfortran does, so the default reproduces the compiled legacy
+  code up to library rounding (finding F-05). `true` is a *model change*, not a
+  precision improvement: on the 1000-sample legacy comparison it switches 101 time
+  steps between valid and failed and moves CO2 by up to 14 % in valid steps. Only
+  options left at their Fortran defaults are rounded; a value you set yourself, such
+  as `convergence_tol = 1e-6`, is always used exactly as given.
+- `corrected_newton_derivative`: the exact Newton derivative of the non-vascular
+  expression (finding F-01).
+- `report_nan_target`: report a NaN mass-balance target as `NaNEncountered` rather than
+  `NotConverged` (finding F-33; only the status changes).
+- `unified_vascular_blend`: blend the CO2-solver expressions over 380–350 Ma like `fE`
+  and `fBB` (finding F-10).
 
 ## References
 

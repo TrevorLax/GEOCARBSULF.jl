@@ -60,9 +60,10 @@ is fed R's samples.
 
 The original Fortran stores decimal literals such as `0.01`, `0.7` and `log(2.0)`
 in single precision (finding F-05). Julia reproduces this by default
-(`ModelOptions(fortran_single_literals = true)`), and the comparison uses it. For
-information, the report also says how far Float64 literals
-(`fortran_single_literals = false`) would be from the legacy output.
+(`ModelOptions()`, whose `float64_literals = false`), and the comparison runs the
+default options, because the 1.x contract is that the defaults reproduce the legacy
+code (`CONTRIBUTING.md`, "Versioning"). For information, the report also says how far
+Float64 literals (`float64_literals = true`) would be from the legacy output.
 
 Options of `run_comparison.jl`: `--legacy-dir`, `--out`, `--n`, `--n-supp`, `--seed`,
 `--rtol-clean`, `--rtol-post`, `--atol`, `--worst N` (worst cells listed per region),

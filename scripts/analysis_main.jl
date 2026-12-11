@@ -12,7 +12,7 @@
 # your default environment), figures are written to <dir>/figures/.
 
 using GeocarbPrecalibration
-using GeocarbPrecalibration: write_csv
+using GeocarbPrecalibration: write_csv, datapath
 using TOML
 
 dir = isempty(ARGS) ? joinpath("results", "main") : ARGS[1]

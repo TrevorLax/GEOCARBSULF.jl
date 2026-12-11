@@ -6,6 +6,7 @@ Latin hypercube designs for the constant parameters and samplers for the time-va
 
 ```@autodocs
 Modules = [GeocarbPrecalibration]
+Private = false
 Pages = ["src/sampling/lhs.jl"]
 Order = [:module, :constant, :type, :function]
 ```
@@ -14,6 +15,7 @@ Order = [:module, :constant, :type, :function]
 
 ```@autodocs
 Modules = [GeocarbPrecalibration]
+Private = false
 Pages = ["src/sampling/constant_sampler.jl"]
 Order = [:module, :constant, :type, :function]
 ```
@@ -22,6 +24,7 @@ Order = [:module, :constant, :type, :function]
 
 ```@autodocs
 Modules = [GeocarbPrecalibration]
+Private = false
 Pages = ["src/sampling/time_series_sampler.jl"]
 Order = [:module, :constant, :type, :function]
 ```

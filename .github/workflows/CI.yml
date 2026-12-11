@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: ["1.10", "1"] # 1.10 = LTS and the [compat] floor
+        version: ["1.13", "1"] # 1.13 = the [compat] floor (the stable release when 1.0.0 was prepared)
         os: [ubuntu-latest, macos-latest, windows-latest]
         threads: ["1"]
         include:

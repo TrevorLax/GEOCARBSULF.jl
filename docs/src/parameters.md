@@ -6,6 +6,7 @@ names.
 
 ```@eval
 using GeocarbPrecalibration, Markdown
+using GeocarbPrecalibration: datapath
 const G = GeocarbPrecalibration
 table = read_prior_table(datapath("GEOCARB_input_summaries_calib_all.csv"))
 rows = ["| name | meaning | units | prior | bounds |", "|:--|:--|:--|:--|:--|"]

@@ -1,11 +1,14 @@
 # Model API
 
-Running the GEOCARBSULFvolc model and its building blocks, in the order of a time step.
+Running the GEOCARBSULFvolc model, its results, and the package data. The building
+blocks of a time step (fluxes, CO2 solver, climate, vegetation, reservoirs) are internal;
+see [Internals](internals.md).
 
 ## Running the model
 
 ```@autodocs
 Modules = [GeocarbPrecalibration]
+Private = false
 Pages = ["src/model/geocarb.jl"]
 Order = [:module, :constant, :type, :function]
 ```
@@ -14,70 +17,16 @@ Order = [:module, :constant, :type, :function]
 
 ```@autodocs
 Modules = [GeocarbPrecalibration]
+Private = false
 Pages = ["src/model/result.jl"]
 Order = [:module, :constant, :type, :function]
 ```
 
-## Reservoir state
+## Package data
 
 ```@autodocs
 Modules = [GeocarbPrecalibration]
-Pages = ["src/model/state.jl"]
-Order = [:module, :constant, :type, :function]
-```
-
-## Fluxes
-
-```@autodocs
-Modules = [GeocarbPrecalibration]
-Pages = ["src/model/fluxes.jl"]
-Order = [:module, :constant, :type, :function]
-```
-
-## CO2 solver
-
-```@autodocs
-Modules = [GeocarbPrecalibration]
-Pages = ["src/model/co2_solver.jl"]
-Order = [:module, :constant, :type, :function]
-```
-
-## Climate
-
-```@autodocs
-Modules = [GeocarbPrecalibration]
-Pages = ["src/model/climate.jl"]
-Order = [:module, :constant, :type, :function]
-```
-
-## Vegetation
-
-```@autodocs
-Modules = [GeocarbPrecalibration]
-Pages = ["src/model/vegetation.jl"]
-Order = [:module, :constant, :type, :function]
-```
-
-## Strontium and volcanic weathering
-
-```@autodocs
-Modules = [GeocarbPrecalibration]
-Pages = ["src/model/strontium.jl"]
-Order = [:module, :constant, :type, :function]
-```
-
-## Physical constants
-
-```@autodocs
-Modules = [GeocarbPrecalibration]
+Private = false
 Pages = ["src/constants.jl"]
-Order = [:module, :constant, :type, :function]
-```
-
-## Numerical helpers
-
-```@autodocs
-Modules = [GeocarbPrecalibration]
-Pages = ["src/numerics.jl"]
 Order = [:module, :constant, :type, :function]
 ```

@@ -40,7 +40,7 @@ Each experiment writes `<output_dir>/<tag>/result.jld2` ([`save_result`](@ref)),
 
 Copy a TOML file and change it. A new model variant needs a new [`ModelOptions`](@ref)
 field (and its implementation in `src/model/`), plus a test. A new acceptance criterion
-needs a new [`AcceptanceRule`](@ref) subtype with an [`accepts`](@ref) method; the
+needs a new [`AcceptanceRule`](@ref) subtype with an [`accepts`](@ref GeocarbPrecalibration.accepts) method; the
 engine does not change.
 
 ## Running on a cluster

@@ -44,7 +44,7 @@ Bayesian calibration methods, for example.
 
 ## Installation
 
-Requires Julia ≥ 1.10. The package is not yet in the General registry, but will be added following peer review.
+Requires Julia ≥ 1.13. The package is not yet in the General registry, but will be added following peer review.
 You can install it from GitHub:
 
 ```julia
@@ -64,6 +64,7 @@ julia --project=. -e "using Pkg; Pkg.instantiate()"
 
 ```julia
 using GeocarbPrecalibration
+using GeocarbPrecalibration: datapath   # public, not exported
 
 table  = read_prior_table(datapath("GEOCARB_input_summaries_calib_all.csv"))
 arrays = read_time_arrays(datapath("GEOCARB_input_arrays_NewDegassing.csv"))
@@ -138,7 +139,7 @@ paper/          JOSS paper (paper.md, paper.bib)
 
 The documentation is online at <https://OWNER.github.io/GeocarbPrecalibration.jl/stable/>.
 To build it locally, with all doctests, run `julia --project=docs docs/make.jl` (after
-`Pkg.develop(path=".")` in the docs environment). Start with [the model](docs/src/model.md),
+`Pkg.instantiate()` in the docs environment). Start with [the model](docs/src/model.md),
 [precalibration](docs/src/precalibration.md), [experiments](docs/src/experiments.md)
 and the [porting notes](docs/src/porting_notes.md).
 

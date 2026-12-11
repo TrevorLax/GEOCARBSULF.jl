@@ -10,6 +10,7 @@ include(joinpath(@__DIR__, "..", "lib", "common.jl"))
 job = read_job(ARGS[1])
 w = RawWriter(job)
 using GeocarbPrecalibration
+using GeocarbPrecalibration: datapath, Converged
 const GP = GeocarbPrecalibration
 include_legacy_helpers()              # legacy_samples, read_matrix, fortran_* (test/legacy_comparison)
 
@@ -33,7 +34,7 @@ const ref_co2 = vcat(permutedims(center_ref[:, 2]), co2_ref[1:n_main, :])
 group_of(k) = k == 1 ? "prior_mean" : groups[k - 1]
 nfail_of(k) = k == 1 ? 0 : nfail[k - 1]
 const nt = length(age)
-const opts = ModelOptions()                 # fortran_single_literals = true: the compiled Fortran's arithmetic
+const opts = ModelOptions()                 # float64_literals = false: the compiled Fortran's arithmetic
 
 # --- Fortran through ccall, without allocation in the timed call --------------------
 struct FArgs
@@ -394,8 +395,8 @@ end
 
 # --- M5: model-option cost (Julia only) ----------------------------------------------
 component!(w, "J", "M5") do
-    for lit in (true, false), corr in (false, true)
-        o = ModelOptions(; fortran_single_literals=lit, corrected_newton_derivative=corr)
+    for f64 in (false, true), corr in (false, true)
+        o = ModelOptions(; float64_literals=f64, corrected_newton_derivative=corr)
         for k in eachindex(inputs)
             run_geocarb!(outs[k], inputs[k]...; options=o)
         end
@@ -410,7 +411,7 @@ component!(w, "J", "M5") do
             w;
             variant="J",
             component="M5",
-            subcomponent="single_literals=$lit corrected_derivative=$corr",
+            subcomponent="float64_literals=$f64 corrected_derivative=$corr",
             n=length(inputs),
             wall_s=t / length(inputs),
             notes="seconds per call; total Newton iterations $iters; failed steps $nf",

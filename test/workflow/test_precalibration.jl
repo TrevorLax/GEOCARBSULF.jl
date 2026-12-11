@@ -14,6 +14,10 @@
     @test occursin("Distributions=", res.provenance["dependency_versions"])
     @test res.provenance["active_project"] == something(Base.active_project(), "none")
     @test occursin(r"^([0-9a-f]{64}|none)$", res.provenance["manifest_sha256"])
+    # every result says whether its model options reproduce the legacy code (1.x contract)
+    @test res.provenance["legacy_compatible"] == "true"
+    res64 = run_precalibration(small_config(; model=ModelOptions(; float64_literals=true)); verbose=false)
+    @test res64.provenance["legacy_compatible"] == "false"
 
     # stored samples reproduce their stored model output
     k = 1
@@ -122,6 +126,22 @@
         f["config_toml"] = "this is = = not toml"
     end
     @test_throws ArgumentError load_result(bad)
+    # result files record their layout; format 1 must stay readable in every later version,
+    # and a file from a newer version is refused with a message that says so
+    @test G.JLD2.load(path, "format_version") == 1 == G.RESULT_FORMAT_VERSION
+    newer = joinpath(dir, "newer.jld2")
+    cp(path, newer)
+    G.JLD2.jldopen(newer, "r+") do f
+        delete!(f, "format_version")
+        f["format_version"] = G.RESULT_FORMAT_VERSION + 1
+    end
+    err = try
+        load_result(newer)
+        nothing
+    catch e
+        e
+    end
+    @test err isa ArgumentError && occursin("newer", err.msg)
     files = write_summary_csvs(dir, res)
     @test all(isfile, files)
     @test size(read_csv_table(joinpath(dir, "constants.csv")).rows, 1) == n
@@ -220,4 +240,11 @@
     # merging results
     m = merge_results([res, few])
     @test n_accepted(m) == n + 5 && m.n_simulated == 80 && m.n_evaluated == res.n_evaluated + few.n_evaluated
+    # a merged result is legacy compatible only if every part is
+    @test m.provenance["legacy_compatible"] == "true"
+    @test merge_results([res, res64]).provenance["legacy_compatible"] == "false"
+    # parts from before version 1.0 have no entry: it is worked out from their model options
+    pre1(r) = (o=deepcopy(r); delete!(o.provenance, "legacy_compatible"); o)
+    @test merge_results([pre1(res), few]).provenance["legacy_compatible"] == "true"
+    @test merge_results([res, pre1(res64)]).provenance["legacy_compatible"] == "false"
 end

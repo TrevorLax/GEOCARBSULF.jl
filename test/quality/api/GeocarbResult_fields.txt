@@ -1,0 +1,9 @@
+# Fields of GeocarbResult.
+# Frozen through 1.x: entries may be added in a minor release, never removed or renamed
+# (CONTRIBUTING.md, "Versioning"). Checked by test/quality/test_api.jl; one name per line.
+age
+co2
+iterations
+o2
+status
+temp

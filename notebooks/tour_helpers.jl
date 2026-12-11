@@ -7,6 +7,8 @@
 # here keeps the notebook readable; every function is short and documented.
 
 using GeocarbPrecalibration
+using GeocarbPrecalibration:
+    datapath, Converged, NotConverged, NaNEncountered, RCO2OutOfRange, PresentDayCheckFailed, InvalidState
 using CairoMakie
 using InteractiveUtils  # versioninfo(); loaded by the REPL and IJulia, but not by Literate or scripts
 using Markdown
@@ -26,13 +28,6 @@ const LEGACY_DIR = joinpath(ROOT, "legacy")
 const COMPARISON_DIR = joinpath(ROOT, "test", "legacy_comparison")
 const STORED_EXPORTS = joinpath(COMPARISON_DIR, "output")
 const FIXTURE_DIR = joinpath(ROOT, "test", "fixtures", "fortran")
-
-"""
-Result of `notebooks/test_notebook.jl` on Julia 1.10: `:untested`, `:supported` or
-`:unsupported`. Set it from the result of that test (the "Notebook" CI workflow runs it
-on Julia 1.10 and on the newest release).
-"""
-const JULIA_110_STATUS = :supported
 
 # ---------------------------------------------------------------------------------------
 # look and feel
@@ -135,40 +130,21 @@ finite_or_nan(v) = [isfinite(x) ? Float64(x) : NaN for x in v]
 """
     julia_version_check() -> Markdown
 
-A note on whether this Julia version is known to run the notebook. Julia 1.12 is the
-reference version; 1.10 depends on [`JULIA_110_STATUS`](@ref).
+A note on whether this Julia version can run the notebook. The package needs Julia 1.13
+or newer (the `[compat]` floor in `Project.toml`); CI runs the notebook on 1.13 and on
+the newest release.
 """
 function julia_version_check()
     v = VERSION
-    if v < v"1.10"
+    if Base.thisminor(v) < v"1.13"     # thisminor: 1.13 pre-releases (1.13.0-rc1) count as 1.13
         return callout(
             :danger,
-            "Julia $v is older than 1.10, the oldest version the package supports. Install Julia 1.12 " *
-            "(`juliaup add 1.12`), run `julia +1.12 notebooks/setup.jl` and choose the kernel it installs.",
+            "Julia $v is older than 1.13, the oldest version the package supports. Install the current " *
+            "release (`juliaup add release`), run `julia +release notebooks/setup.jl` and choose the kernel " *
+            "it installs.",
         )
-    elseif v < v"1.11"
-        if JULIA_110_STATUS == :supported
-            return callout(:ok, "Julia $v. This notebook is tested on Julia 1.10 and 1.12.")
-        elseif JULIA_110_STATUS == :unsupported
-            return callout(
-                :warn,
-                "This notebook does not run on Julia 1.10 (see `notebooks/test_notebook.jl`). You will have to " *
-                "provide your own Julia 1.12 environment: `juliaup add 1.12`, then `julia +1.12 notebooks/setup.jl`, " *
-                "and choose the kernel it installs.",
-            )
-        else
-            return callout(
-                :warn,
-                "Julia $v. The package supports 1.10, but this notebook has not yet been verified on 1.10 " *
-                "(`notebooks/test_notebook.jl` checks it). If a cell fails, provide your own Julia 1.12 " *
-                "environment: `juliaup add 1.12`, then `julia +1.12 notebooks/setup.jl`.",
-            )
-        end
-    elseif v < v"1.12"
-        return callout(:note, "Julia $v. The notebook is developed on Julia 1.12; 1.11 should work as well.")
-    else
-        return callout(:ok, "Julia $v.")
     end
+    return callout(:ok, "Julia $v.")
 end
 
 "`Rscript` from the `RSCRIPT` variable, the `PATH`, or the usual Windows locations; `nothing` if absent."
@@ -296,7 +272,7 @@ end
 function environment_table(env)
     yes(x) = x ? "✔" : "✘"
     rows = [
-        ["Julia", string(env.julia), "≥ 1.10 required; 1.12 recommended"],
+        ["Julia", string(env.julia), "≥ 1.13 required"],
         ["Threads", string(env.threads), env.threads == 1 ? "precalibration runs faster with more (see setup)" : ""],
         ["Operating system", env.os, ""],
         ["GeocarbPrecalibration", string(env.package, " (commit ", env.commit, ")"), ""],
@@ -505,7 +481,7 @@ function golden_master_checks(; tol=read_tolerances())
     checks = NamedTuple[]
     for label in labels
         t = read_csv_table(joinpath(FIXTURE_DIR, "$(label)_inputs.csv"))
-        single = label != "real8"
+        f64 = label == "real8"
         cases = map(t.rows) do row
             num(name) = GP.parse_number(row[findfirst(==(name), t.header)])
             p = ConstantParams(collect(CONSTANT_PARAMETER_NAMES), [num(String(n)) for n in CONSTANT_PARAMETER_NAMES])
@@ -513,7 +489,7 @@ function golden_master_checks(; tol=read_tolerances())
             return (p, TimeForcings(age, d; check_finite=false), Int(num("iteration_threshold")))
         end
         variants = Tuple{String,Function}[(
-            "main", thr -> ModelOptions(; fortran_single_literals=single, iteration_threshold=thr)
+            "main", thr -> ModelOptions(; float64_literals=f64, iteration_threshold=thr)
         )]
         for (nm, ramp_ages, g, ramp) in GOLDEN_VARIANTS
             isfile(joinpath(FIXTURE_DIR, "$(label)_supp_$(nm)_co2.csv")) || continue
@@ -522,7 +498,7 @@ function golden_master_checks(; tol=read_tolerances())
                     gym_angio_transition=ramp_ages,
                     gym_factor=g,
                     dT2X_ramp=ramp,
-                    fortran_single_literals=single,
+                    float64_literals=f64,
                     iteration_threshold=thr,
                 )
             push!(variants, ("supp_$nm", mk))

@@ -1,5 +1,5 @@
 # Build the documentation (HTML + doctests):
-#   julia --project=docs -e 'using Pkg; Pkg.develop(path="."); Pkg.instantiate()'
+#   julia --project=docs -e 'using Pkg; Pkg.instantiate()'   (docs/Project.toml points at this checkout)
 #   julia --project=docs docs/make.jl
 #
 # Environment variables:
@@ -47,10 +47,12 @@ end
 
 # The API reference is split into pages that select docstrings by source file
 # (`Pages = [...]` in their `@autodocs` blocks; Documenter matches with `endswith`).
-# checkdocs = :exports only catches missing exported names, so fail here if any
-# docstring, public or internal, comes from a file that no API page lists.
+# The public pages show public names only (`Private = false`); api/internals.md shows
+# the rest (`Public = false`). checkdocs = :public catches a public name missing from
+# the public pages, so fail here if a docstring comes from a file that the internals
+# page does not list (its internal names would then be on no page).
 let api_dir = joinpath(@__DIR__, "src", "api")
-    api_pages = [joinpath(@__DIR__, "src", "api.md"); filter(endswith(".md"), readdir(api_dir; join=true))]
+    api_pages = [joinpath(api_dir, "internals.md")]
     listed = String[]
     for f in api_pages, m in eachmatch(r"Pages\s*=\s*\[([^\]]*)\]", read(f, String))
         append!(listed, [normpath(q[1]) for q in eachmatch(r"\"([^\"]+)\"", m[1])])
@@ -62,8 +64,8 @@ let api_dir = joinpath(@__DIR__, "src", "api")
         any(p -> endswith(path, p), listed) || push!(unlisted, isempty(path) ? "(unknown file)" : relpath(path, ROOT))
     end
     isempty(unlisted) || error(
-        "docstrings in source files that no API page lists; add them to a `Pages = [...]` " *
-        "list in docs/src/api.md or docs/src/api/*.md: " *
+        "docstrings in source files that docs/src/api/internals.md does not list; add them to " *
+        "a `Pages = [...]` list there (and to a public page if they have public names): " *
         join(sort!(collect(unlisted)), ", "),
     )
 end
@@ -92,11 +94,12 @@ makedocs(;
             "Input data and output files" => "api/data.md",
             "Constraints and precalibration" => "api/constraints.md",
             "Analysis and plotting" => "api/analysis.md",
+            "Internals" => "api/internals.md",
         ],
     ],
     doctest=true,
     linkcheck=get(ENV, "LINKCHECK", "false") == "true",
-    checkdocs=:exports,
+    checkdocs=:public,   # exported names and names declared `public` (Documenter ≥ 1.9)
 )
 
 if ONCI && get(ENV, "DOCS_DEPLOY", "true") == "true"

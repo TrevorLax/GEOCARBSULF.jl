@@ -1011,20 +1011,23 @@ m5 = [
     r in rows if r["component"] == "M5" && r["checksum_ok"] == "true" && !startswith(r["subcomponent"], "Float32")
 ]
 if !isempty(m5)
+    # Rows written before version 1.0 name the options `single_literals=...`. They come
+    # from other runs than the renamed baseline, so they are left out of the comparison.
+    n_old = count(((k, _),) -> startswith(k, "single_literals="), m5)
     d = Dict{String,Vector{Float64}}()
     for (k, v) in m5
-        push!(get!(d, k, Float64[]), v)
+        startswith(k, "single_literals=") || push!(get!(d, k, Float64[]), v)
     end
-    base = median(get(d, "single_literals=true corrected_derivative=false", [NaN]))
-    spread = maximum(abs(median(v) / base - 1) for v in values(d))
-    push!(
-        hr,
-        (
-            "H8",
-            "model options change runtime by < 2 %",
-            @sprintf("largest change %.1f %% → %s", 100spread, spread < 0.02 ? "holds" : "does not hold"),
-        ),
-    )
+    base_key = "float64_literals=false corrected_derivative=false"
+    h8 = if !haskey(d, base_key)
+        "not checked: no M5 row '$base_key'" *
+        (n_old > 0 ? " ($n_old rows from before the 1.0 option rename are not compared; rerun M5)" : "")
+    else
+        base = median(d[base_key])
+        spread = maximum(abs(median(v) / base - 1) for v in values(d))
+        @sprintf("largest change %.1f %% → %s", 100spread, spread < 0.02 ? "holds" : "does not hold")
+    end
+    push!(hr, ("H8", "model options change runtime by < 2 %", h8))
 end
 p("| # | prediction | result |\n|:--|:--|:--|")
 for (a, b, c) in hr

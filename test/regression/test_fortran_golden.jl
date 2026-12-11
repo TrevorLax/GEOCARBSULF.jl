@@ -24,7 +24,7 @@
     steps = ["step_$k" for k in 1:nt]
     for label in labels
         t = read_csv_table(joinpath(dir, "$(label)_inputs.csv"))
-        single = label != "real8"           # real8 fixtures: Fortran built with -fdefault-real-8
+        f64 = label == "real8"              # real8 fixtures: Fortran built with -fdefault-real-8
         # `nothing` marks a case whose iteration_threshold ModelOptions no longer accepts
         # (fixtures from older generators had a threshold-1 case); it is skipped.
         cases = Union{Nothing,Tuple{ConstantParams{Float64},TimeForcings{Float64},Int}}[]
@@ -72,7 +72,7 @@
             jl = Dict(q => Matrix{Float64}(undef, length(rows), nt) for q in ("co2", "o2", "temp15"))
             for (j, i) in enumerate(rows)
                 p, f, thr = cases[i]
-                r = run_geocarb(p, f; options=mk(; fortran_single_literals=single, iteration_threshold=thr))
+                r = run_geocarb(p, f; options=mk(; float64_literals=f64, iteration_threshold=thr))
                 jl["co2"][j, :] .= r.co2
                 jl["o2"][j, :] .= r.o2
                 jl["temp15"][j, :] .= r.temp .+ 15

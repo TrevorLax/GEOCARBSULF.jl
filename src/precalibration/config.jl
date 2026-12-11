@@ -8,6 +8,7 @@ TOML file with [`load_experiments`](@ref); see `experiments/` and the
 | field | default | meaning |
 |:--|:--|:--|
 | `name`, `description`, `tag` | | labels; `tag` names the output directory (`"ct_out30"` style) |
+| `index` | `1` | position of this experiment among those [`load_experiments`](@ref) made from one file: `1` for a file without a `[grid]` table, otherwise the number of the grid combination (constraint outer, threshold inner, then seeds), counting from 1. With `grid.seed_multiplier` the seed is `seed_multiplier * index`, the rule of the R driver. Set by the loader; informational when you build a configuration yourself |
 | `prior_file` | `data/GEOCARB_input_summaries_calib_all.csv` | parameter priors |
 | `time_array_file` | `data/GEOCARB_input_arrays_NewDegassing.csv` | forcing centres and σ |
 | `proxy_file` | Foster et al. (2017) compilation | CO2 proxies |
@@ -37,6 +38,12 @@ TOML file with [`load_experiments`](@ref); see `experiments/` and the
 The authoritative record of what ran is [`config_summary`](@ref), which every result
 stores; `source` is kept for reference only. `ExperimentConfig(res.config)` rebuilds a
 configuration from a stored summary.
+
+Only `model` falls under the legacy contract of version 1.x (see [`is_legacy`](@ref)):
+the workflow settings here (samplers, chunking, acceptance) are free to differ from the
+R code, and several do by design (`docs/src/porting_notes.md`). The TOML keys keep the
+names of the R driver (`param_choice`, `fsr_choice`, `data_choice`, `tag_suffix`) so
+that R users recognise them.
 """
 Base.@kwdef struct ExperimentConfig
     name::String = "experiment"

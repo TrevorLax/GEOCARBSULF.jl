@@ -93,8 +93,8 @@ documentation describes behaviour only and this table is the one place to update
 | `subsample_indices` | | `analysis_and_plots.R:84-88` |
 | [`prior_posterior_table`](@ref) | | `analysis_and_plots.R:485-537` |
 | [`correlation_screen`](@ref) | | `analysis_and_plots.R:553-656` |
-| [`acf_quantiles`](@ref) | | `analysis_and_plots.R:660-707` |
-| [`survival_curve`](@ref) | | `analysis_supplemental_experiments.R:244-252` |
+| [`acf_quantiles`](@ref GeocarbPrecalibration.acf_quantiles) | | `analysis_and_plots.R:660-707` |
+| [`survival_curve`](@ref GeocarbPrecalibration.survival_curve) | | `analysis_supplemental_experiments.R:244-252` |
 
 Code comments inside function bodies still cite Fortran lines next to the expressions
 they reproduce; they are notes for maintainers and do not appear in the documentation.
@@ -103,7 +103,7 @@ they reproduce; they are notes for maintainers and do not appear in the document
 
 | | decision | implementation |
 |:--|:--|:--|
-| D1 | keep known quirks for parity; fixes are opt-in | `fortran_single_literals = true` (F-05, the v1 default); `corrected_newton_derivative = false` (F-01); per-step failure semantics (F-08); /31 and 381 blend weights (F-10) |
+| D1 | keep known quirks for parity; fixes are opt-in (every flag `false` = legacy; see `CONTRIBUTING.md`, "Versioning") | `float64_literals = false` (F-05, the 1.x default); `corrected_newton_derivative = false` (F-01); per-step failure semantics (F-08); /31 and 381 blend weights (F-10) |
 | D2 | Cretaceous stage 1 runs on the time-array centres | `run_on_time_centers = true` in `experiments/cretaceous/*.toml` (F-02) |
 | D3 | Cretaceous step at 90 Ma | `cretaceous_age = 90.0` (F-03); selected by age, not index |
 | D4 | temperature-only experiments may accept failed runs | `reject_failed_runs = false` by default (F-04) |
@@ -117,11 +117,16 @@ they reproduce; they are notes for maintainers and do not appear in the document
 
 - **Literal precision (F-05).** The compiled Fortran uses single-precision values of
   `0.01, 0.9, 0.2, 0.7, 0.6, 0.8, 1.2` and `log(2.0)`. Version 1 reproduces them by
-  default (`fortran_single_literals = true`), so this is *not* a difference unless you
-  opt out. With `false`, every literal is Float64; on the 1000-sample legacy
+  default (`float64_literals = false`), so this is *not* a difference unless you
+  opt in. With `true`, every literal is Float64; on the 1000-sample legacy
   comparison that switches 101 time steps (summed over the 1000 runs) between valid
   and failed and moves CO2 by up to 14 % in otherwise valid steps, so treat it as a
-  model change, not a precision improvement.
+  model change, not a precision improvement. The rounding applies only to options
+  left at their Fortran default values: a value you set yourself (for example
+  `convergence_tol = 1e-6` or `rco2_bounds = (0.5, 300.0)`) is used exactly as given,
+  because the rounding reproduces the Fortran's literals, not your choice (J-07). Such
+  options are values hard-coded in the Fortran, so changing them also makes
+  [`is_legacy`](@ref) false.
 - **Last-bit rounding of `exp`, `log` and `^`.** Julia's maths library and the C
   runtime gfortran links against round differently now and then. Valid steps agree
   to about 4e-9 relative; after a run's first failed step the legacy model keeps

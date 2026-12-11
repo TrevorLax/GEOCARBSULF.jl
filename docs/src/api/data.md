@@ -6,6 +6,7 @@ Readers for the input CSV files and the proxy and temperature data, and saving a
 
 ```@autodocs
 Modules = [GeocarbPrecalibration]
+Private = false
 Pages = ["src/io/csv_utils.jl"]
 Order = [:module, :constant, :type, :function]
 ```
@@ -14,6 +15,7 @@ Order = [:module, :constant, :type, :function]
 
 ```@autodocs
 Modules = [GeocarbPrecalibration]
+Private = false
 Pages = ["src/io/priors_csv.jl"]
 Order = [:module, :constant, :type, :function]
 ```
@@ -22,6 +24,7 @@ Order = [:module, :constant, :type, :function]
 
 ```@autodocs
 Modules = [GeocarbPrecalibration]
+Private = false
 Pages = ["src/io/time_arrays_csv.jl"]
 Order = [:module, :constant, :type, :function]
 ```
@@ -30,6 +33,7 @@ Order = [:module, :constant, :type, :function]
 
 ```@autodocs
 Modules = [GeocarbPrecalibration]
+Private = false
 Pages = ["src/io/proxy_data.jl"]
 Order = [:module, :constant, :type, :function]
 ```
@@ -38,6 +42,7 @@ Order = [:module, :constant, :type, :function]
 
 ```@autodocs
 Modules = [GeocarbPrecalibration]
+Private = false
 Pages = ["src/io/temperature_data.jl"]
 Order = [:module, :constant, :type, :function]
 ```
@@ -46,6 +51,7 @@ Order = [:module, :constant, :type, :function]
 
 ```@autodocs
 Modules = [GeocarbPrecalibration]
+Private = false
 Pages = ["src/io/outputs.jl"]
 Order = [:module, :constant, :type, :function]
 ```

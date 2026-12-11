@@ -91,30 +91,34 @@ Base.@deprecate temperature(r::GeocarbResult; kwargs...) surface_temperature(r; 
 Base.@deprecate validate(cfg::ExperimentConfig) validate_config(cfg) false
 Base.@deprecate validate(o::ModelOptions) validate_options(o) false
 
+# The public API is every exported name plus the names declared `public` below; nothing
+# else is part of the 1.x contract (CONTRIBUTING.md, "Versioning"). Generic names are
+# public but not exported, so they cannot clash with other packages: use them qualified
+# (`GeocarbPrecalibration.datapath`) or import them (`using GeocarbPrecalibration: datapath`).
+# test/quality/test_api.jl compares both lists with test/quality/api/.
+
 # --- parameters -----------------------------------------------------------------
 export CONSTANT_PARAMETER_NAMES, TIME_FORCING_NAMES
-export ConstantParams, TimeForcings, ModelOptions
+export ConstantParams, TimeForcings, ModelOptions, is_legacy
+public IntervalList, model_options_from_dict, options_dict
 export parameter_vector, update_params, parameter_description, parameter_units
 # --- model ----------------------------------------------------------------------
-export StepStatus, Converged, NotConverged, NaNEncountered, RCO2OutOfRange, PresentDayCheckFailed, InvalidState
-export GeocarbResult, run_geocarb, run_geocarb!, succeeded, surface_temperature
+export StepStatus, GeocarbResult, run_geocarb, run_geocarb!, succeeded, surface_temperature
+public Converged, NotConverged, NaNEncountered, RCO2OutOfRange, PresentDayCheckFailed, InvalidState, isfailure
 # --- inputs ---------------------------------------------------------------------
-export datapath,
-    read_csv_table,
-    read_prior_table,
-    read_time_arrays,
-    read_proxy_data,
-    read_temperature_data,
-    read_park_royer_2011,
-    mean_constants
+public datapath
+export read_csv_table,
+    read_prior_table, read_time_arrays, read_proxy_data, read_temperature_data, read_park_royer_2011, mean_constants
 export PriorSpec, PriorTable, TimeArrayPrior, ProxyData, TemperatureData
 # --- priors and samplers --------------------------------------------------------
 export TruncatedPrior, build_priors, quantile_from_unit, random_lhs
 export ChunkedLHS, GlobalLHS, sample_constants
+public ConstantDesign
 export TimeSeriesSampler,
     InverseWishartSampler, MultivariateTSampler, inverse_wishart_dof, read_variance_reduction, sample_time_forcings!
 # --- constraints ----------------------------------------------------------------
-export Windows, co2_windows, temperature_windows, legacy_percent_outbound, percent_outbound
+export co2_windows, temperature_windows, legacy_percent_outbound, percent_outbound
+public Windows
 # --- precalibration -------------------------------------------------------------
 export ExperimentConfig,
     load_experiments, validate_config, validate_options, with_overrides, default_tag, config_summary
@@ -132,8 +136,8 @@ export PrecalibrationResult,
     prepare_precalibration,
     checkpoint_manifest,
     environment_provenance,
-    accepts,
     EvaluationContext
+public accepts
 # --- analysis -------------------------------------------------------------------
 export DEFAULT_PROBS,
     parameter_quantiles,
@@ -142,14 +146,10 @@ export DEFAULT_PROBS,
     hindcast,
     accepted_temperature,
     result_inputs,
-    row_quantiles,
-    gaussian_kde,
-    bw_nrd0,
     climate_sensitivity_summary,
-    linear_interpolator,
-    correlation_screen,
-    acf_quantiles,
-    survival_curve
+    correlation_screen
+# row_quantiles, gaussian_kde, bw_nrd0, linear_interpolator, acf_quantiles and
+# survival_curve are internal helpers of the analysis scripts and the plots.
 # --- plotting (implemented in GeocarbMakieExt) -----------------------------------
 export plot_model_vs_proxy,
     plot_deltaT2X_distributions,

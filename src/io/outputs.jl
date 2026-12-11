@@ -1,15 +1,25 @@
+# Version of the result-file layout written by `save_result`. Result files are part of
+# the public API: `load_result` must keep reading every earlier version for as long as
+# the package exists (CONTRIBUTING.md, "Versioning"), so change the layout only by
+# raising this number and keeping a reader for each older layout.
+const RESULT_FORMAT_VERSION = 1
+
 """
     save_result(path, res::PrecalibrationResult) -> path
 
 Write a result to a JLD2 file (HDF5-based; also readable from Python/R HDF5 tools).
 Only plain arrays, strings and dictionaries of strings are stored, so the file does not
 depend on Julia type definitions.
+
+The file records its layout as `format_version` (currently 1). Later versions of the
+package will keep reading every earlier `format_version`. The `status` array stores
+each [`StepStatus`](@ref) as its integer code (0–5), which never changes meaning.
 """
 function save_result(path::AbstractString, res::PrecalibrationResult)
     mkpath(dirname(abspath(path)))
     JLD2.jldsave(
         path;
-        format_version=1,
+        format_version=RESULT_FORMAT_VERSION,
         tag=res.tag,
         config_text=res.config_text,
         config_toml=sprint(io -> TOML.print(io, _tomlable(res.config))),
@@ -38,12 +48,27 @@ end
 """
     load_result(path) -> PrecalibrationResult
 
-Read a file written by [`save_result`](@ref).
+Read a file written by [`save_result`](@ref), by this or any earlier version of the
+package (every `format_version` up to the current one). A file from a newer version is
+refused with a message that says so.
 """
 function load_result(path::AbstractString)
     isfile(path) || throw(ArgumentError("result file not found: $path"))
     d = JLD2.load(path)
-    get(d, "format_version", 0) == 1 || throw(ArgumentError("$path: not a GeocarbPrecalibration result file"))
+    v = get(d, "format_version", 0)
+    if !(v isa Integer && 1 <= v <= RESULT_FORMAT_VERSION)
+        newer = v isa Integer && v > RESULT_FORMAT_VERSION
+        throw(
+            ArgumentError(
+                if newer
+                    "$path: result file format $v is newer than this version of GeocarbPrecalibration " *
+                    "reads (up to $RESULT_FORMAT_VERSION); update the package"
+                else
+                    "$path: not a GeocarbPrecalibration result file"
+                end,
+            ),
+        )
+    end
     cfg = try
         TOML.parse(d["config_toml"])
     catch err
