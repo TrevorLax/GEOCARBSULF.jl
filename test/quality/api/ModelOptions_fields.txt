@@ -1,0 +1,20 @@
+# Fields of ModelOptions (also the keys of the [model] table of experiment files).
+# Frozen through 1.x: entries may be added in a minor release, never removed or renamed
+# (CONTRIBUTING.md, "Versioning"). Checked by test/quality/test_api.jl; one name per line.
+convergence_tol
+corrected_newton_derivative
+dT2X_ramp
+dT2X_ramp_interval
+dt
+float64_literals
+glacial_intervals
+gym_angio_transition
+gym_factor
+iteration_threshold
+newton_damping
+newton_shrink
+present_day_o2_percent
+present_day_rco2
+rco2_bounds
+report_nan_target
+unified_vascular_blend

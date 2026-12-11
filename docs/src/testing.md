@@ -14,12 +14,12 @@ julia --project=. test/legacy_comparison/run_comparison.jl            # compare 
 | `constraints` | CO2 and temperature windows, % outbound semantics |
 | `workflow` | configuration files, engine (stopping rule, single chunk, determinism across thread counts, checkpoint/resume), save/load, analysis |
 | `regression` | golden master against fixtures from the compiled Fortran (when generated; see `test/fixtures/README.md`) |
-| `quality` | Aqua.jl (stale dependencies, compat bounds, piracy, ambiguities) |
+| `quality` | Aqua.jl (stale dependencies, compat bounds, piracy, ambiguities); the public-API snapshot (`test/quality/test_api.jl` against `test/quality/api/`: public names, struct fields, experiment-file keys, `StepStatus` codes, docstrings of public names) |
 | `doctests` | the `jldoctest` examples in docstrings (the manual's doctests run in `docs/make.jl`) |
 | `legacy` | end-to-end comparison with the original R/Fortran code; needs R (see `test/legacy_comparison/README.md`) |
 
 The legacy comparison runs the unmodified R code on 1000 samples and feeds exactly
-those samples to Julia, using the default `fortran_single_literals = true`. The
+those samples to Julia, using the default options (`float64_literals = false`). The
 `regression` golden test does the same on 100 of those samples stored in
 `test/fixtures/fortran/`, so it runs without R.
 
@@ -59,7 +59,7 @@ figures of these differences into `test/legacy_comparison/output/figures/` (see
 `test/legacy_comparison/README.md`).
 
 The comparison also reports, for information only, how far Julia with
-`fortran_single_literals = false` is from the legacy output (pass/fail flips and
+`float64_literals = true` is from the legacy output (pass/fail flips and
 relative differences).
 
 ## The notebook tour
@@ -69,7 +69,7 @@ repeats the golden-master comparison with its statistics kept, replays stored R 
 if `test/legacy_comparison/output` has any, and runs the live comparison if R and a
 Fortran compiler are found. For every check it plots the largest relative difference
 against its tolerance. `notebooks/test_notebook.jl` runs the whole notebook on a scratch
-copy of the repository; the `Notebook.yml` workflow runs it on Julia 1.10 and the newest
+copy of the repository; the `Notebook.yml` workflow runs it on Julia 1.13 and the newest
 release.
 
 ## Continuous integration
@@ -82,7 +82,7 @@ GitHub Actions (`.github/workflows/`) runs on every push and pull request:
 
 | workflow | check name | what |
 |:--|:--|:--|
-| `CI.yml` | CI result | `Pkg.test()` on Linux, macOS and Windows × Julia 1.10 (LTS) and 1, plus 4 threads and the pre-release (allowed to fail); coverage to Codecov. Includes the `regression` golden test, so every platform is checked against the Fortran output |
+| `CI.yml` | CI result | `Pkg.test()` on Linux, macOS and Windows × Julia 1.13 (the `[compat]` floor) and 1, plus 4 threads and the pre-release (allowed to fail); coverage to Codecov. Includes the `regression` golden test, so every platform is checked against the Fortran output |
 | `Legacy.yml` | Legacy comparison | on a pinned toolchain (`ubuntu-24.04`, R 4.6.1, dated CRAN snapshot): builds the original Fortran with gfortran, runs the unmodified R code and `run_comparison.jl`, then regenerates the golden fixtures from that Fortran and runs the golden test on them; report in the job summary, all output as an artifact |
 | `Docs.yml` | Documentation | docstring doctests, then `docs/make.jl` (manual doctests, strict cross-references), deployed to GitHub Pages from `main` (dev), tags (stable) and pull requests (previews) |
 | `Format.yml` | Formatting | BlueStyle, with the JuliaFormatter 2.x pinned in `tools/format` (the same as the pre-commit hook) |
@@ -90,8 +90,8 @@ GitHub Actions (`.github/workflows/`) runs on every push and pull request:
 | `Lint.yml` | Lint | the pre-commit hooks on all files: file hygiene, actionlint, zizmor |
 | `Metadata.yml` | Metadata | `CITATION.cff` validity, presence of the AI usage disclosure, matching versions |
 | `Paper.yml` | | JOSS paper PDF (when `paper/` changes) |
-| `PublishNotebook.yml` | | called by `Release.yml`: runs the notebook tour in full at the release tag (Julia 1.12.5, with R and gfortran, so level C runs) and produces the executed `.ipynb` and a self-contained `.html`; manual runs attach them to an existing release, never replacing files already there |
-| `Notebook.yml` | | the notebook tour in quick mode on Julia 1.10 and 1, and that the committed `.ipynb` matches `notebooks/tour.jl` (when the notebook, sources or tests change; not required) |
+| `PublishNotebook.yml` | | called by `Release.yml`: runs the notebook tour in full at the release tag (Julia 1.13.4, with R and gfortran, so level C runs) and produces the executed `.ipynb` and a self-contained `.html`; manual runs attach them to an existing release, never replacing files already there |
+| `Notebook.yml` | | the notebook tour in quick mode on Julia 1.13 and 1, and that the committed `.ipynb` matches `notebooks/tour.jl` (when the notebook, sources or tests change; not required) |
 | `Weekly.yml` | | Mondays: tests with the newest dependencies, legacy comparison with the newest R/CRAN/runner, documentation link check, JET |
 | `Release.yml` | | tag `vX.Y.Z`: checks versions, CHANGELOG and placeholders, runs `PublishNotebook.yml`, then creates the GitHub release as a draft with the notebook attached and publishes it (archived by Zenodo) |
 

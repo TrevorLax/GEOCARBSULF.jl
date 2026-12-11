@@ -13,6 +13,13 @@ Outcome of one model time step.
 
 For the first four failure codes, `co2` and `o2` are `+Inf` at that step and `temp` is
 left as computed (the Fortran convention, finding F-08).
+
+The integer codes (`Converged = 0` to `InvalidState = 5`, `Integer(s)`) are stored in
+result files (the `status` array of [`save_result`](@ref)) and are part of the public
+API: they are never renumbered or reused. A new status would get the next free code.
+
+`StepStatus` is exported; its values are public but not exported, so write
+`GeocarbPrecalibration.Converged` or `using GeocarbPrecalibration: Converged`.
 """
 @enum StepStatus::UInt8 begin
     Converged = 0

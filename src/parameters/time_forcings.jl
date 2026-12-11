@@ -17,6 +17,8 @@ f[:GEOG]                                                     # access by Symbol
 # Examples
 
 ```jldoctest
+julia> using GeocarbPrecalibration: datapath
+
 julia> f = read_time_arrays(datapath("GEOCARB_input_arrays_NewDegassing.csv")).center;
 
 julia> length(f.age), f.age[1], f.age[end]

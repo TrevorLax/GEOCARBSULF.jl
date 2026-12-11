@@ -34,10 +34,10 @@
 # ### Installing (once)
 #
 # 1. **Julia.** Install [juliaup](https://github.com/JuliaLang/juliaup), the official
-#    Julia installer, then Julia 1.12:
+#    Julia installer, then the current Julia release (the package needs 1.13 or newer):
 #    - Windows: `winget install --name Julia --id 9NJNWW8PVKMN -e -s msstore`
 #    - macOS and Linux: `curl -fsSL https://install.julialang.org | sh`
-#    - then, in a new terminal: `juliaup add 1.12` and `juliaup default 1.12`
+#    - then, in a new terminal: `juliaup add release` and `juliaup default release`
 # 2. **The repository.** `git clone https://github.com/TrevorLax/GEOCARBSULF.jl.git` and
 #    change into the new folder.
 # 3. **The notebook environment.** From the repository folder run
@@ -50,7 +50,7 @@
 #    - In VS Code, if the kernel does not appear at first run, you may need to run
 #      "Developer: Reload Window" from the command palette, after which the list under
 #      Select Kernel > Select Another Kernel > Jupyter Kernels... should include
-#      *GeocarbPrecalibration 1.12*.
+#      *GeocarbPrecalibration 1.13* (the number is your Julia version).
 # 4. **Opening the tour notebook.** Any Jupyter front end works:
 #    - JupyterLab, if you have it: `jupyter lab notebooks/GeocarbPrecalibration_tour.ipynb`;
 #    - VS Code with the Jupyter extension: open the `.ipynb` file;
@@ -80,6 +80,7 @@
 # > skips level C and says why. Levels A and B never need R.
 
 using GeocarbPrecalibration
+using GeocarbPrecalibration: datapath  # public but not exported: import it by name
 using CairoMakie  # loading a Makie backend also loads the package's plotting extension
 include(joinpath(pkgdir(GeocarbPrecalibration), "notebooks", "tour_helpers.jl"))
 set_tour_theme!()
@@ -313,7 +314,7 @@ plot_gym_modification()
 #
 # Using the "cleaner" double-precision values would seem harmless. It is not:
 
-results64 = [run_geocarb(q, g; options=ModelOptions(; fortran_single_literals=false)) for (q, g) in draws]
+results64 = [run_geocarb(q, g; options=ModelOptions(; float64_literals=true)) for (q, g) in draws]
 plot_literal_effect(results, results64)
 
 # Some runs change from pass to fail or back, and valid steps move by far more than
@@ -321,7 +322,7 @@ plot_literal_effect(results, results64)
 # of the 58 000 time steps (1000 runs × 58 ages) switched between valid and failed,
 # and CO₂ moved by up to 14 % in otherwise valid steps. So the port reproduces the
 # single-precision literals by default
-# (`fortran_single_literals = true`), and `false` is documented as a model change, not
+# (`float64_literals = false`), and `true` is documented as a model change, not
 # a precision improvement.
 #
 # ### 1.10 Windows and % outbound
@@ -659,7 +660,7 @@ comparison_figure(resB, :fig_percent_outbound)
 # **Single- against double-precision literals** (finding F-05, section 1.9). For CO₂
 # before any failure, the relative difference to the legacy output of two Julia
 # runs: the default, which keeps the Fortran's single-precision literals (blue), and
-# `fortran_single_literals = false` (violet). The subtitle counts the steps that
+# `float64_literals = true` (violet). The subtitle counts the steps that
 # switch between valid and failed in each. On the 1000-sample comparison the Float64
 # literals switch 101 of the 58 000 time steps and move CO₂ by up to 14 % in
 # otherwise valid steps (`docs/src/porting_notes.md`, recorded since 6 November 2026).

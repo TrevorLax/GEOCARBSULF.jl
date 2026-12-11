@@ -75,7 +75,7 @@
     @test inp_moved.co2_windows.high == inp.co2_windows.high
     # `center` only applies to run_on_time_centers results; elsewhere it would be ignored
     @test_throws ArgumentError hindcast(res; center=setup.center)
-    rq = row_quantiles(hc.co2)
+    rq = G.row_quantiles(hc.co2)
     @test size(rq) == (58, 9)
 
     s = climate_sensitivity_summary(res)
@@ -84,13 +84,13 @@
     @test length(tab.parameter) == 56 && all(tab.prior_lower .< tab.prior_upper)
 
     x = randn(StableRNG(1), 500)
-    @test bw_nrd0(x) ≈
+    @test G.bw_nrd0(x) ≈
         0.9 *
           min(Statistics.std(x), (Statistics.quantile(x, 0.75) - Statistics.quantile(x, 0.25)) / 1.34) *
           500^(-0.2)
-    k = gaussian_kde(x; from=-6, to=6, n=2001)
+    k = G.gaussian_kde(x; from=-6, to=6, n=2001)
     @test isapprox(sum(k.density) * (k.x[2] - k.x[1]), 1; atol=1e-3)
-    li = linear_interpolator([0.0, 1.0, 2.0], [0.0, 10.0, 0.0])
+    li = G.linear_interpolator([0.0, 1.0, 2.0], [0.0, 10.0, 0.0])
     @test li(0.5) == 5.0 && li(2.0) == 0.0 && isnan(li(3.0))
 
     cs = correlation_screen(res, constant_column(res, :deltaT2X))
@@ -125,7 +125,7 @@
         @test csf.names[1] == :deltaT2X
         @test csf.names[end] == :GYM && isnan(csf.r[end]) && !any(isnan, csf.r[1:(end - 1)])
     end
-    @test size(acf_quantiles(res; lag_max=5)) == (6, 9, 12)
-    sc = survival_curve([0.3, 0.1, 0.2])
+    @test size(G.acf_quantiles(res; lag_max=5)) == (6, 9, 12)
+    sc = G.survival_curve([0.3, 0.1, 0.2])
     @test sc.x == [0.1, 0.2, 0.3] && sc.survival ≈ [0.75, 0.5, 0.25]
 end

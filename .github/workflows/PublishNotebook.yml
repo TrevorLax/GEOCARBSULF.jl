@@ -18,7 +18,7 @@
 #
 # What `run` does:
 #  1. checks out refs/tags/<tag>, so the results belong to exactly that version;
-#  2. installs Julia 1.12.5 and the pinned toolchain of Legacy.yml (R 4.6.1, CRAN
+#  2. installs Julia 1.13.4 and the pinned toolchain of Legacy.yml (R 4.6.1, CRAN
 #     snapshot, gfortran), so level C of the notebook (a live run of the unmodified
 #     R/Fortran code) runs; level B is skipped (a fresh checkout has no stored R exports)
 #     and the notebook says so;
@@ -35,7 +35,7 @@ on:
   workflow_call:
     inputs:
       tag:
-        description: Release tag to run the notebook at (for example v0.1.0)
+        description: Release tag to run the notebook at (for example v1.0.0)
         required: true
         type: string
     outputs:
@@ -45,7 +45,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing release tag to run the notebook at and attach the results to (for example v0.1.0)
+        description: Existing release tag to run the notebook at and attach the results to (for example v1.0.0)
         required: true
         type: string
 
@@ -81,7 +81,7 @@ jobs:
           persist-credentials: false
       - uses: julia-actions/setup-julia@da908477b5db94c10ffce8cfea9f2b3b9d5db687 # v3.0.3
         with:
-          version: "1.12.5"
+          version: "1.13.4"
       - uses: julia-actions/cache@9353db09a0f2bbbdec6f41791918c75d37391b36 # v3.5.0
       - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
         with:

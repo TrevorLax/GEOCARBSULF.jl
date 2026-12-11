@@ -1,0 +1,17 @@
+# Names declared `public` but not exported.
+# Frozen through 1.x: entries may be added in a minor release, never removed or renamed
+# (CONTRIBUTING.md, "Versioning"). Checked by test/quality/test_api.jl; one name per line.
+ConstantDesign
+Converged
+IntervalList
+InvalidState
+NaNEncountered
+NotConverged
+PresentDayCheckFailed
+RCO2OutOfRange
+Windows
+accepts
+datapath
+isfailure
+model_options_from_dict
+options_dict

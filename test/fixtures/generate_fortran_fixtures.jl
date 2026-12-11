@@ -13,7 +13,7 @@
 # Fortran compiler. Existing files with the same label are overwritten.
 
 using GeocarbPrecalibration
-using GeocarbPrecalibration: write_csv, StableRNG
+using GeocarbPrecalibration: write_csv, StableRNG, datapath
 include(joinpath(@__DIR__, "..", "legacy_comparison", "fortran_ffi.jl"))
 
 length(ARGS) >= 2 || error("usage: generate_fortran_fixtures.jl LIBDIR LABEL [N]")

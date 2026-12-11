@@ -6,6 +6,7 @@ Parameter names, the constant parameters and time-varying forcings, model option
 
 ```@autodocs
 Modules = [GeocarbPrecalibration]
+Private = false
 Pages = ["src/parameters/names.jl"]
 Order = [:module, :constant, :type, :function]
 ```
@@ -14,6 +15,7 @@ Order = [:module, :constant, :type, :function]
 
 ```@autodocs
 Modules = [GeocarbPrecalibration]
+Private = false
 Pages = ["src/parameters/constant_params.jl"]
 Order = [:module, :constant, :type, :function]
 ```
@@ -22,6 +24,7 @@ Order = [:module, :constant, :type, :function]
 
 ```@autodocs
 Modules = [GeocarbPrecalibration]
+Private = false
 Pages = ["src/parameters/time_forcings.jl"]
 Order = [:module, :constant, :type, :function]
 ```
@@ -30,6 +33,7 @@ Order = [:module, :constant, :type, :function]
 
 ```@autodocs
 Modules = [GeocarbPrecalibration]
+Private = false
 Pages = ["src/parameters/options.jl"]
 Order = [:module, :constant, :type, :function]
 ```
@@ -38,6 +42,7 @@ Order = [:module, :constant, :type, :function]
 
 ```@autodocs
 Modules = [GeocarbPrecalibration]
+Private = false
 Pages = ["src/priors/priors.jl"]
 Order = [:module, :constant, :type, :function]
 ```

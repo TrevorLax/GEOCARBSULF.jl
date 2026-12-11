@@ -11,6 +11,7 @@
 using Statistics: Statistics, mean, cor
 using StatsBase: corspearman
 using GeocarbPrecalibration: StableRNG, read_park_royer_2011, linear_interpolator, spec
+using GeocarbPrecalibration: datapath, row_quantiles, gaussian_kde, acf_quantiles
 
 const EXPERIMENT_TAGS = [string(c, "_out", th) for th in (30, 35, 40, 45, 50) for c in ("c", "t", "ct")]
 

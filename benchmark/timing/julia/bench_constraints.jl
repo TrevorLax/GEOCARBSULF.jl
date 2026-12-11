@@ -6,6 +6,7 @@ include(joinpath(@__DIR__, "..", "lib", "common.jl"))
 job = read_job(ARGS[1])
 w = RawWriter(job)
 using GeocarbPrecalibration
+using GeocarbPrecalibration: datapath, accepts, Converged, NotConverged
 const GP = GeocarbPrecalibration
 include_legacy_helpers()
 

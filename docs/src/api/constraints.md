@@ -6,6 +6,7 @@ CO2 and temperature windows, % outbound, acceptance rules, experiment configurat
 
 ```@autodocs
 Modules = [GeocarbPrecalibration]
+Private = false
 Pages = ["src/constraints/windows.jl"]
 Order = [:module, :constant, :type, :function]
 ```
@@ -14,6 +15,7 @@ Order = [:module, :constant, :type, :function]
 
 ```@autodocs
 Modules = [GeocarbPrecalibration]
+Private = false
 Pages = ["src/constraints/percent_outbound.jl"]
 Order = [:module, :constant, :type, :function]
 ```
@@ -22,6 +24,7 @@ Order = [:module, :constant, :type, :function]
 
 ```@autodocs
 Modules = [GeocarbPrecalibration]
+Private = false
 Pages = ["src/precalibration/acceptance.jl"]
 Order = [:module, :constant, :type, :function]
 ```
@@ -30,6 +33,7 @@ Order = [:module, :constant, :type, :function]
 
 ```@autodocs
 Modules = [GeocarbPrecalibration]
+Private = false
 Pages = ["src/precalibration/config.jl"]
 Order = [:module, :constant, :type, :function]
 ```
@@ -38,6 +42,7 @@ Order = [:module, :constant, :type, :function]
 
 ```@autodocs
 Modules = [GeocarbPrecalibration]
+Private = false
 Pages = ["src/precalibration/run.jl"]
 Order = [:module, :constant, :type, :function]
 ```
@@ -46,6 +51,7 @@ Order = [:module, :constant, :type, :function]
 
 ```@autodocs
 Modules = [GeocarbPrecalibration]
+Private = false
 Pages = ["src/precalibration/checkpoints.jl"]
 Order = [:module, :constant, :type, :function]
 ```
@@ -54,6 +60,7 @@ Order = [:module, :constant, :type, :function]
 
 ```@autodocs
 Modules = [GeocarbPrecalibration]
+Private = false
 Pages = ["src/precalibration/result.jl"]
 Order = [:module, :constant, :type, :function]
 ```

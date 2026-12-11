@@ -1,0 +1,7 @@
+# Keys of the [grid] table of experiment TOML files.
+# Frozen through 1.x: entries may be added in a minor release, never removed or renamed
+# (CONTRIBUTING.md, "Versioning"). Checked by test/quality/test_api.jl; one name per line.
+constraint
+seed_multiplier
+seeds
+threshold

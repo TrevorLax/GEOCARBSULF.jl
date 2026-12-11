@@ -22,6 +22,8 @@ copies of the source.
 ```jldoctest quickstart
 julia> using GeocarbPrecalibration
 
+julia> using GeocarbPrecalibration: datapath   # public, not exported
+
 julia> table = read_prior_table(datapath("GEOCARB_input_summaries_calib_all.csv"));
 
 julia> arrays = read_time_arrays(datapath("GEOCARB_input_arrays_NewDegassing.csv"));

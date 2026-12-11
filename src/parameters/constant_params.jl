@@ -19,6 +19,8 @@ Missing or unknown names raise an `ArgumentError`.
 # Examples
 
 ```jldoctest
+julia> using GeocarbPrecalibration: datapath
+
 julia> p = mean_constants(read_prior_table(datapath("GEOCARB_input_summaries_calib_all.csv")));
 
 julia> p.deltaT2X

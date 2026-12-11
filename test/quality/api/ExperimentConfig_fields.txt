@@ -1,0 +1,34 @@
+# Fields of ExperimentConfig.
+# Frozen through 1.x: entries may be added in a minor release, never removed or renamed
+# (CONTRIBUTING.md, "Versioning"). Checked by test/quality/test_api.jl; one name per line.
+T0
+allow_uninformative_centers
+constant_design
+constraint
+cretaceous_age
+description
+index
+model
+n_accept_min
+n_per_chunk
+n_sample
+name
+nsig
+output_dir
+overrides
+prior_file
+proxies
+proxy_file
+reject_failed_runs
+run_on_time_centers
+save_covariances
+seed
+source
+tag
+temperature_file
+threshold
+time_array_file
+time_center_from
+time_sampler
+use_godderis
+variance_reduction_file

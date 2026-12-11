@@ -422,6 +422,8 @@ function _assemble(setup::PrecalibrationSetup, outs::Vector{ChunkOutput}, n_simu
         "git_commit" => _git_commit(),
         "threads" => string(Threads.nthreads()),
         "n_chunks_consumed" => string(length(outs)),
+        # whether the model options reproduce the legacy code (the 1.x contract)
+        "legacy_compatible" => string(is_legacy(cfg.model)),
     )
     merge!(prov, environment_provenance())
     merge!(prov, setup.notes)

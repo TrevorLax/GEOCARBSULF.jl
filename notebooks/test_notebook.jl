@@ -3,7 +3,7 @@
 # Does the notebook tour run, from top to bottom, on this Julia version?
 #
 #   julia notebooks/test_notebook.jl            # quick mode (what CI runs)
-#   julia +1.10 notebooks/test_notebook.jl      # the same on Julia 1.10 (juliaup)
+#   julia +1.13 notebooks/test_notebook.jl      # the same on Julia 1.13, the [compat] floor (juliaup)
 #   julia notebooks/test_notebook.jl --full     # every cell at full size (15-30 min)
 #   julia notebooks/test_notebook.jl --keep     # keep the scratch folder for inspection
 #
@@ -23,9 +23,6 @@
 # Quick mode sets GEOCARB_NOTEBOOK_FAST=true, which the notebook reads in its Settings
 # cell: two test groups instead of all, fewer prior draws, a smaller precalibration.
 # Level C runs only if R and a Fortran compiler are found, as in the notebook.
-#
-# On Julia 1.10, report the result in JULIA_110_STATUS in notebooks/tour_helpers.jl
-# (:supported or :unsupported); the notebook warns 1.10 users accordingly.
 
 const SRC = normpath(joinpath(@__DIR__, ".."))
 const FULL = "--full" in ARGS
@@ -137,16 +134,6 @@ function main()
         println("PASS (runs) on Julia ", VERSION, ", but the committed .ipynb is out of date")
     else
         println("FAIL: the notebook does not run on Julia ", VERSION, " (see the output above)")
-    end
-    if VERSION < v"1.11"
-        if ok
-            println("Set JULIA_110_STATUS = :supported in notebooks/tour_helpers.jl.")
-        else
-            println(
-                "Before setting JULIA_110_STATUS = :unsupported in notebooks/tour_helpers.jl, run this test on the newest ",
-                "Julia too: if the same cell fails there, the problem is not specific to 1.10.",
-            )
-        end
     end
     KEEP && println("scratch folder kept: ", work)
     return ok && !stale ? 0 : 1

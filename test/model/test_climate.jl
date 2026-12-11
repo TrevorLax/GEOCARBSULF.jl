@@ -4,7 +4,7 @@
     k = G.resolve_constants(o)
     ln2 = k.ln2                       # log(2) as the model uses it (single precision by default)
     @test ln2 == Float64(Float32(log(2.0)))
-    @test G.resolve_constants(ModelOptions(; fortran_single_literals=false)).ln2 == log(2.0)
+    @test G.resolve_constants(ModelOptions(; float64_literals=true)).ln2 == log(2.0)
     for t in (330.0, 300.0, 260.0, 40.0, 0.0)          # glacial intervals are closed
         @test G.gcm_factor(t, p, o, k) == p.GLAC * p.deltaT2X / ln2
     end

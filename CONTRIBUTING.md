@@ -120,6 +120,92 @@ Pull requests opened by Dependabot are exempt from the CHANGELOG and disclosure 
   friends. They follow the Fortran's order of operations so that results agree to
   rounding error.
 
+## Versioning
+
+The package follows [semantic versioning](https://semver.org), with one extra promise
+for all of version 1.x.
+
+### The 1.x contract
+
+**With default options, the model passes the legacy comparison within
+`test/tolerances.toml`.** `ModelOptions()` reproduces `run_geocarb.f90` (and, with the
+supplemental settings, `run_geocarb_supp.f90`). The live comparison
+(`test/legacy_comparison/`) and the golden test (`test/regression/`) both run the
+default options and are required checks.
+
+The contract covers the model core and what the comparison checks: the input
+pipeline, the prior transform, the model outputs and % outbound. It does **not** cover
+the precalibration workflow (samplers, random streams, chunking, acceptance rules),
+which differs from the R code by design (`docs/src/porting_notes.md`).
+
+| release | allowed changes | output with default options |
+|:--|:--|:--|
+| 1.x.**y** (patch) | bug fixes in the port, speed-ups, documentation, refactors | unchanged (within tolerance) |
+| 1.**x**.0 (minor) | new opt-in flags, new experiments, analyses or readers, new public names | unchanged (within tolerance) |
+| **2**.0.0 (major) | defaults change to the corrected behaviour; the flags are removed | may change; every change documented |
+
+"Within tolerance" rather than bit-for-bit: a new Julia version or maths library can
+move the last digits, and no flag can switch that off. The weekly job runs the
+comparison with the newest toolchain to catch such drift.
+
+### When a change needs a flag
+
+**Exactly when it alters the output of something the legacy comparison checks.**
+Refactors, speed-ups, fixes of bugs in the Julia port (which bring it closer to the
+legacy code) and new features off the legacy path need no flag.
+
+A change that does need one becomes a `ModelOptions` field that:
+
+1. is named after its fix and is `false` by default: **`false` = legacy**
+   (`float64_literals`, `corrected_newton_derivative`, `report_nan_target`,
+   `unified_vascular_blend`);
+2. cites its finding (F-xx) in the `ModelOptions` docstring and in
+   `docs/src/porting_notes.md`;
+3. is listed in `LEGACY_FIX_FLAGS` in `src/parameters/options.jl`. The test of
+   `is_legacy` fails until every option is in exactly one of its three groups (fix
+   flags, values hard-coded in the Fortran, inputs of the legacy code);
+4. has a test that the default is unaffected (the legacy comparison and golden test
+   still pass) and a test of the new behaviour.
+
+`is_legacy(options)` says whether a set of options
+reproduces the legacy code, and every precalibration result records it as
+`legacy_compatible` in its provenance.
+
+### What is frozen in 1.x
+
+The public API is every exported name plus the names declared `public` in
+`src/GeocarbPrecalibration.jl` (Julia's `public` keyword); the documentation lists only
+these, and everything else is on the "Internals" page and may change in any release.
+Through 1.x the following only grow, never shrink or change meaning:
+
+- public names and their documented signatures;
+- the fields of `ModelOptions`, `ExperimentConfig` and `GeocarbResult`;
+- the keys of experiment TOML files, including those named after the R driver
+  (`param_choice`, `fsr_choice`, `data_choice`, `tag_suffix`);
+- result files. `load_result` reads every earlier `format_version` for as long as the
+  package exists, so the layout only changes by raising `RESULT_FORMAT_VERSION` in
+  `src/io/outputs.jl` and keeping a reader for the old layout. The `StepStatus` codes
+  stored in them (`Converged = 0` to `InvalidState = 5`) are never renumbered or reused.
+
+`test/quality/test_api.jl` compares the public names, the struct fields and the TOML
+keys with the lists in `test/quality/api/`. If it fails, either undo the change or, for
+an addition in a minor release, update the list and name the addition in
+`CHANGELOG.md`. A removal or rename waits for 2.0.
+
+The `[compat]` floor for Julia is 1.13, the stable release when 1.0.0 was prepared.
+Raising it later is allowed in a minor release: Julia's package manager keeps users of
+older Julia versions on the last release that supports them.
+
+### Version 2.0 and the `release-1.x` branch
+
+When 2.0 is prepared, a `release-1.x` branch starts from the last 1.x tag. It keeps the
+legacy comparison as a required check and receives bug fixes as 1.x.y patch releases;
+anyone reproducing the published results uses 1.x. On `main`, 2.0 switches the defaults
+to the corrected behaviour and deletes the flags and the legacy code paths behind them.
+The legacy comparison then stops being a test of `main`; its place is taken by
+reference outputs of the last 1.x release, with every intended difference listed in
+`CHANGELOG.md`.
+
 ## Adding a constant parameter or forcing
 
 1. add the name to `CONSTANT_PARAMETER_NAMES` (or `TIME_FORCING_NAMES`) and its
@@ -132,7 +218,12 @@ Pull requests opened by Dependabot are exempt from the CHANGELOG and disclosure 
 
 Add a `ModelOptions` field whose default keeps today's behaviour, implement it,
 validate it in `validate_options(::ModelOptions)`, and test both the default (the legacy
-comparison must still pass) and the new behaviour.
+comparison must still pass) and the new behaviour. Put it in one of the three groups in
+`src/parameters/options.jl` that `is_legacy` uses: a fix of a legacy quirk goes in
+`LEGACY_FIX_FLAGS` and follows the flag rules under *Versioning*; a Fortran constant
+made adjustable goes in `FORTRAN_FIXED_OPTIONS`; a setting the legacy code already took
+as an input goes in `LEGACY_INPUT_OPTIONS`. Adding a field is allowed in a minor
+release; update `test/quality/api/` (see *What is frozen in 1.x*).
 
 ## Regenerating fixtures
 

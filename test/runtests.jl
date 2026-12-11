@@ -10,6 +10,10 @@
 
 using Test
 using GeocarbPrecalibration
+# public names that are not exported (see src/GeocarbPrecalibration.jl)
+using GeocarbPrecalibration: datapath, accepts, Windows, isfailure
+using GeocarbPrecalibration:
+    Converged, NotConverged, NaNEncountered, RCO2OutOfRange, PresentDayCheckFailed, InvalidState
 using ForwardDiff
 using HypothesisTests
 using Aqua
@@ -68,6 +72,7 @@ rungroup(g) = GROUP == "all" ? g != "legacy" : GROUP == g
     if rungroup("quality")
         @testset "quality" begin
             include("quality/test_aqua.jl")
+            include("quality/test_api.jl")
         end
     end
     if rungroup("doctests")

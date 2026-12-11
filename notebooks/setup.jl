@@ -14,7 +14,7 @@
 #    notebook environment and all CPU threads;
 # 4. writes notebooks/GeocarbPrecalibration_tour.ipynb from notebooks/tour.jl.
 #
-# Run it again with another Julia version (for example `julia +1.10 notebooks/setup.jl`)
+# Run it again with another Julia version (for example `julia +1.14 notebooks/setup.jl`)
 # to get a kernel for that version; the kernel name includes the version.
 # notebooks/Manifest.toml is not committed: each machine resolves its own.
 

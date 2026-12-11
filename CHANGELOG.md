@@ -1,9 +1,73 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 1.0.0 (unreleased)
 
-First Julia version, ported from the R/Fortran GEOCARB-precalibration code (porting
-decisions D1–D4 in `docs/src/porting_notes.md`):
+First release, ported from the R/Fortran GEOCARB-precalibration code (porting
+decisions D1–D4 in `docs/src/porting_notes.md`). Version 1.x promises that the model
+with its default options reproduces the legacy code: it passes the legacy comparison
+within `test/tolerances.toml` (see "Versioning" in `CONTRIBUTING.md`).
+
+### Versioning contract and public API for 1.0
+
+Drafted with an AI coding assistant (Claude Code, Claude Opus 5.5; see `AI_USAGE.md`).
+No change to the model's arithmetic: the default options compute exactly what they
+computed before, and no tolerance, fixture or file under `legacy/` changed.
+
+- **Version 1.0.0** (was 0.1.0, unreleased) in `Project.toml`, `CITATION.cff` and this
+  file. `CONTRIBUTING.md` has a new "Versioning" section: the 1.x contract (default
+  options reproduce the legacy code; it covers the model core and what the comparison
+  checks, not the precalibration workflow), what patch, minor and major releases may
+  change, when a change needs a flag (exactly when it alters something the legacy
+  comparison checks), what is frozen in 1.x, and the plan for 2.0 (defaults switch to
+  the corrected behaviour, the flags are removed, and a `release-1.x` branch keeps
+  receiving fixes).
+- **Breaking: `fortran_single_literals` is renamed `float64_literals`, with the
+  opposite meaning**, so that every flag is named after its fix and `false` means
+  legacy. The default `float64_literals = false` is the old
+  `fortran_single_literals = true`. Write the new name in `[model]` tables. The old
+  name is still read, converted to `float64_literals = !value` with a warning, so that
+  configurations stored in earlier result files can be rebuilt. The
+  benchmark's M5 rows are named `float64_literals=…` (timing results from earlier runs
+  use the old names). The comparison report and figure 09 use the new name.
+- **New `is_legacy(o::ModelOptions)`** (exported): `true` when the options reproduce
+  the legacy code. Every `ModelOptions` field is in exactly one of three groups (fix
+  flags, values hard-coded in the Fortran, inputs of the legacy code), and a test fails
+  if a new field is not classified. Every precalibration result records
+  `"legacy_compatible" => "true"/"false"` in its provenance. The legacy comparison now
+  runs the default options, `ModelOptions()`, and checks that they and the supplemental
+  variants are legacy.
+- **Julia 1.13 or newer** (was 1.10): the `[compat]` floor of the package, docs,
+  notebook and benchmark environments; CI and the notebook workflow test 1.13 and the
+  newest release; the published notebook runs on 1.13.4; `setup-this-computer.ps1`
+  installs juliaup's `release` channel. The notebook's Julia 1.10 support code
+  (`JULIA_110_STATUS`) is removed. Local manifests resolved with Julia 1.12
+  need `Pkg.resolve()`; only `tools/format/Manifest.toml` is committed, and the
+  formatter environment keeps its own Julia bound.
+- **Public API declared with Julia's `public` keyword.** Generic names are public but
+  no longer exported: `datapath`, `accepts`, `Windows` and the `StepStatus` values
+  (`Converged`, `NotConverged`, `NaNEncountered`, `RCO2OutOfRange`,
+  `PresentDayCheckFailed`, `InvalidState`); write them qualified or import them
+  (`using GeocarbPrecalibration: datapath`). Also public, not exported: `IntervalList`,
+  `ConstantDesign`, `isfailure`, `model_options_from_dict`, `options_dict`.
+- **No longer exported, now internal:** `row_quantiles`, `gaussian_kde`, `bw_nrd0`,
+  `linear_interpolator`, `acf_quantiles`, `survival_curve` (helpers of the analysis
+  scripts and plots).
+- **Documentation:** the API pages show public names only; everything else moved to a
+  new "Internals" page. `checkdocs = :public` (Documenter ≥ 1.9), and the build fails if
+  a docstring's file is missing from the internals page. Examples import `datapath`
+  explicitly.
+- **Result files:** `save_result` and `load_result` document that every earlier
+  `format_version` stays readable and that the `StepStatus` codes 0–5 are never
+  renumbered. `load_result` now says when a file comes from a newer version instead of
+  calling it "not a result file".
+- `ExperimentConfig` documents `index`, that only `model` falls under the legacy
+  contract, and that the TOML keys keep the R driver's names.
+- New test `test/quality/test_api.jl` (run in the `quality` group) compares the public
+  and exported names, the fields of `ModelOptions`, `ExperimentConfig` and
+  `GeocarbResult`, the experiment-file keys and the `StepStatus` codes with the lists
+  in `test/quality/api/`.
+
+### The first Julia version
 
 - GEOCARBSULFvolc model (`run_geocarb`), including the supplemental variants as `ModelOptions`;
 - input readers, truncated priors, Latin hypercube and inverse-Wishart / multivariate-t samplers;

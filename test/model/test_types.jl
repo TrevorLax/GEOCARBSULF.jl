@@ -90,12 +90,18 @@ end
     @test o2.gym_angio_transition == (110.0, 60.0) && o2.gym_factor == 0.25 && o2.dT2X_ramp
     @test_throws ArgumentError G.model_options_from_dict(Dict("bogus" => 1))
     @test G.model_options_from_dict(G.options_dict(o2)) == o2
-    k1 = G.resolve_constants(ModelOptions(; fortran_single_literals=true))
+    # the pre-1.0 name is still read (stored results), with the opposite meaning
+    @test G.model_options_from_dict(Dict("fortran_single_literals" => true)) == ModelOptions()
+    @test G.model_options_from_dict(Dict("fortran_single_literals" => false)) == ModelOptions(; float64_literals=true)
+    @test_throws ArgumentError G.model_options_from_dict(
+        Dict("fortran_single_literals" => true, "float64_literals" => false)
+    )
+    k1 = G.resolve_constants(ModelOptions(; float64_literals=false))
     @test k1.ln2 == Float64(Float32(log(2.0)))
     @test k1.tol == Float64(0.01f0) && k1.sr_offset == Float64(0.7f0) && k1.damping == Float64(0.9f0)
-    @test o.fortran_single_literals                       # v1 default: the compiled Fortran's literals
+    @test !o.float64_literals                             # v1 default: the compiled Fortran's literals
     @test G.resolve_constants(o) == k1
-    k0 = G.resolve_constants(ModelOptions(; fortran_single_literals=false))
+    k0 = G.resolve_constants(ModelOptions(; float64_literals=true))
     @test k0.tol == 0.01 && k0.sr_offset == 0.7 && k0.ln2 == log(2.0)
     @test k0.ln2 != k1.ln2 && k0.tol != k1.tol
     # only the Fortran default literals are rounded; values set by the user are not (J-07)
@@ -104,4 +110,28 @@ end
     @test ku.shrink == Float64(0.2f0) && ku.pd_rco2_min == Float64(0.8f0)       # still at their defaults
     @test_throws ArgumentError ModelOptions(iteration_threshold=1)              # J-26: could never converge
     @test ModelOptions(; iteration_threshold=2).iteration_threshold == 2
+end
+
+@testset "is_legacy" begin
+    groups = (G.LEGACY_INPUT_OPTIONS, G.FORTRAN_FIXED_OPTIONS, G.LEGACY_FIX_FLAGS)
+    # every option is classified exactly once, so adding an option forces a decision on
+    # whether it changes legacy behaviour (CONTRIBUTING.md, "Versioning")
+    @test sort!(collect(Symbol, Iterators.flatten(groups))) == sort!(collect(fieldnames(ModelOptions)))
+    @test is_legacy(ModelOptions())
+    @test is_legacy(G.DEFAULT_MODEL_OPTIONS)
+    # inputs of the legacy code may take any value
+    @test is_legacy(
+        ModelOptions(; gym_angio_transition=(110, 60), gym_factor=0.25, dT2X_ramp=true, iteration_threshold=20)
+    )
+    # every fix flag is false by default, and true leaves the legacy behaviour
+    for f in G.LEGACY_FIX_FLAGS
+        @test getfield(ModelOptions(), f) === false
+        @test !is_legacy(ModelOptions(; f => true))
+    end
+    # values hard-coded in the Fortran are legacy only at their defaults
+    @test !is_legacy(ModelOptions(; convergence_tol=1e-6))
+    @test !is_legacy(ModelOptions(; dt=5.0))
+    @test !is_legacy(ModelOptions(; glacial_intervals=[(260.0, 330.0)]))
+    @test !is_legacy(ModelOptions(; dT2X_ramp_interval=(120.0, 40.0)))
+    @test !is_legacy(ModelOptions(; present_day_rco2=(0.7, 1.3)))
 end

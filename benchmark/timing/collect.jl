@@ -1015,7 +1015,7 @@ if !isempty(m5)
     for (k, v) in m5
         push!(get!(d, k, Float64[]), v)
     end
-    base = median(get(d, "single_literals=true corrected_derivative=false", [NaN]))
+    base = median(get(d, "float64_literals=false corrected_derivative=false", [NaN]))
     spread = maximum(abs(median(v) / base - 1) for v in values(d))
     push!(
         hr,

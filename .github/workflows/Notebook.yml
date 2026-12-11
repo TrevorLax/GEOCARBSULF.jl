@@ -1,9 +1,8 @@
 # The notebook tour (notebooks/tour.jl) run from top to bottom in quick mode, on Julia
-# 1.10 (the [compat] floor) and on the newest release, with notebooks/test_notebook.jl.
+# 1.13 (the [compat] floor) and on the newest release, with notebooks/test_notebook.jl.
 # It also fails if the committed notebooks/GeocarbPrecalibration_tour.ipynb no longer
 # matches tour.jl. Levels B and C of the notebook are skipped here (no stored R exports,
-# no R). Not a required check. The 1.10 result decides JULIA_110_STATUS in
-# notebooks/tour_helpers.jl, which sets the warning 1.10 users see.
+# no R). Not a required check.
 name: Notebook
 
 on:
@@ -48,7 +47,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: ["1.10", "1"]
+        version: ["1.13", "1"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

@@ -6,6 +6,7 @@ Summaries of a precalibration result, and the plotting functions.
 
 ```@autodocs
 Modules = [GeocarbPrecalibration]
+Private = false
 Pages = ["src/analysis/summaries.jl"]
 Order = [:module, :constant, :type, :function]
 ```
@@ -14,15 +15,8 @@ Order = [:module, :constant, :type, :function]
 
 ```@autodocs
 Modules = [GeocarbPrecalibration]
+Private = false
 Pages = ["src/analysis/correlations.jl"]
-Order = [:module, :constant, :type, :function]
-```
-
-## Kernel density estimates
-
-```@autodocs
-Modules = [GeocarbPrecalibration]
-Pages = ["src/analysis/kde.jl"]
 Order = [:module, :constant, :type, :function]
 ```
 
@@ -30,6 +24,7 @@ Order = [:module, :constant, :type, :function]
 
 ```@autodocs
 Modules = [GeocarbPrecalibration]
+Private = false
 Pages = ["src/analysis/sensitivity_numbers.jl"]
 Order = [:module, :constant, :type, :function]
 ```
@@ -38,6 +33,7 @@ Order = [:module, :constant, :type, :function]
 
 ```@autodocs
 Modules = [GeocarbPrecalibration]
+Private = false
 Pages = ["src/analysis/hindcast.jl"]
 Order = [:module, :constant, :type, :function]
 ```
@@ -50,6 +46,7 @@ no methods.
 
 ```@autodocs
 Modules = [GeocarbPrecalibration]
+Private = false
 Pages = ["src/plotting.jl"]
 Order = [:module, :constant, :type, :function]
 ```

@@ -519,10 +519,8 @@ function fig_literals(c)
         yscale=MK.pseudolog10,
         yticks=COUNT_TICKS,
     )
-    for (M, col, lab) in (
-        (c.J.co2, C_BLUE, "fortran_single_literals = true (default)"),
-        (J64, C_VIOLET, "fortran_single_literals = false"),
-    )
+    for (M, col, lab) in
+        ((c.J.co2, C_BLUE, "float64_literals = false (default)"), (J64, C_VIOLET, "float64_literals = true"))
         v = [logrel(reldiff(M[I], L[I])) for I in CartesianIndices(L) if !c.post[I]]
         ctr, cnt = log_counts(v)
         barplot!(ax, ctr, cnt; width=0.25, gap=0, color=(col, 0.55), label=lab)

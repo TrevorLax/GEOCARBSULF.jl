@@ -40,7 +40,7 @@ copy of it.
 | `corrected_newton_derivative` | `false` | use the exact derivative of the non-vascular expression in the CO2 solver: in the pre-380 Ma regime and in the non-vascular part of the 380–350 Ma blend (finding F-01); `false` reproduces the Fortran |
 | `report_nan_target` | `false` | report a step whose mass-balance target (`fwsi_no_climate`) is NaN as `NaNEncountered`. The Fortran reports such a step as `NotConverged` when the iteration limit comes before the shrinking RCO2 produces a NaN itself. Only the status changes; the iteration and all outputs are identical. `false` reproduces the Fortran (finding F-33) |
 | `unified_vascular_blend` | `false` | blend the non-vascular and vascular CO2-solver expressions over the same 380–350 Ma interval as `fE` and `fBB` (30 Myr). `false` reproduces the Fortran, whose solver blends over 381–350 Ma (31 Myr), so at 380 Ma the solver is 1/31 vascular while `fBB` is purely non-vascular (finding F-10) |
-| `fortran_single_literals` | `true` | round the decimal literals of the Fortran (`0.01, 0.9, 0.2, 0.7, 0.6, 0.8, 1.2` and `log(2.0)`) to single precision, as gfortran does (finding F-05). Only options left at their Fortran default values are rounded; a value you set (for example `convergence_tol = 1e-6`) is used exactly as given. This is what the published results were computed with, and it reproduces the compiled code to rounding error. `false` uses Float64 values instead. That is cleaner arithmetic, but it changes individual runs: in 1000 prior draws, 101 time steps (summed over all runs) switch between valid and failed and CO2 moves by up to 14 % (see `docs/src/porting_notes.md`). |
+| `float64_literals` | `false` | use the Float64 values of the Fortran's decimal literals (`0.01, 0.9, 0.2, 0.7, 0.6, 0.8, 1.2` and `log(2.0)`). `false` rounds them to single precision, as gfortran does (finding F-05): this is what the published results were computed with, and it reproduces the compiled code to rounding error. Only options left at their Fortran default values are rounded; a value you set (for example `convergence_tol = 1e-6`) is used exactly as given, whatever this flag says. `true` is cleaner arithmetic, but it changes individual runs: in 1000 prior draws, 101 time steps (summed over all runs) switch between valid and failed and CO2 moves by up to 14 % (see `docs/src/porting_notes.md`). |
 
 The supplemental experiment of the R code `supp_experiment_parameters = c(beg, end, gym_fac, dT2X_fac)`
 corresponds to `ModelOptions(gym_angio_transition = (beg, end), gym_factor = gym_fac, dT2X_ramp = dT2X_fac >= 0)`.
@@ -72,7 +72,7 @@ struct ModelOptions
     present_day_o2_percent::Tuple{Float64,Float64}
     present_day_rco2::Tuple{Float64,Float64}
     corrected_newton_derivative::Bool
-    fortran_single_literals::Bool
+    float64_literals::Bool
     report_nan_target::Bool
     unified_vascular_blend::Bool
 end
@@ -98,7 +98,7 @@ function ModelOptions(;
     present_day_o2_percent=(19.0, 23.0),
     present_day_rco2=(0.8, 1.2),
     corrected_newton_derivative::Bool=false,
-    fortran_single_literals::Bool=true,
+    float64_literals::Bool=false,
     report_nan_target::Bool=false,
     unified_vascular_blend::Bool=false,
 )
@@ -117,7 +117,7 @@ function ModelOptions(;
         _pair(present_day_o2_percent),
         _pair(present_day_rco2),
         corrected_newton_derivative,
-        fortran_single_literals,
+        float64_literals,
         report_nan_target,
         unified_vascular_blend,
     )
@@ -175,17 +175,93 @@ end
 "The default options (the behaviour of `run_geocarb.f90`)."
 const DEFAULT_MODEL_OPTIONS = ModelOptions()
 
+# The three groups of `ModelOptions` fields used by `is_legacy`. Every field must be in
+# exactly one group; test/model/test_types.jl checks this, so a new option forces a
+# decision about whether it changes legacy behaviour.
+#
+# Inputs of the legacy code: arguments of run_geocarb.f90 / run_geocarb_supp.f90
+# (iteration_threshold from parameterSetup.R; the rest from supp_experiment_parameters).
+const LEGACY_INPUT_OPTIONS = (:iteration_threshold, :gym_angio_transition, :gym_factor, :dT2X_ramp)
+# Values hard-coded in the Fortran: legacy only at their defaults.
+const FORTRAN_FIXED_OPTIONS = (
+    :dt,
+    :glacial_intervals,
+    :dT2X_ramp_interval,
+    :convergence_tol,
+    :newton_damping,
+    :newton_shrink,
+    :rco2_bounds,
+    :present_day_o2_percent,
+    :present_day_rco2,
+)
+# Fixes of legacy quirks, each named after its fix: legacy only when `false`.
+const LEGACY_FIX_FLAGS = (:corrected_newton_derivative, :float64_literals, :report_nan_target, :unified_vascular_blend)
+
+"""
+    is_legacy(o::ModelOptions) -> Bool
+
+`true` if the model run with options `o` computes what the legacy Fortran
+(`run_geocarb.f90`, `run_geocarb_supp.f90`) computes from the same inputs, to library
+rounding. The defaults are legacy; this is the 1.x contract (see `CONTRIBUTING.md`,
+"Versioning").
+
+The fields of [`ModelOptions`](@ref) fall into three groups:
+
+| group | fields | legacy when |
+|:--|:--|:--|
+| inputs of the legacy code | `iteration_threshold`, `gym_angio_transition`, `gym_factor`, `dT2X_ramp` | always: the Fortran takes them as arguments |
+| values hard-coded in the Fortran | `dt`, `glacial_intervals`, `dT2X_ramp_interval`, `convergence_tol`, `newton_damping`, `newton_shrink`, `rco2_bounds`, `present_day_o2_percent`, `present_day_rco2` | at their default values |
+| fixes of legacy quirks | `corrected_newton_derivative` (F-01), `float64_literals` (F-05), `report_nan_target` (F-33), `unified_vascular_blend` (F-10) | `false` |
+
+Every precalibration result records `is_legacy(cfg.model)` as `"legacy_compatible"` in
+its provenance. The check covers the model only: the precalibration workflow (samplers,
+chunking, acceptance rules) is not part of the legacy contract.
+
+# Examples
+
+```jldoctest
+julia> is_legacy(ModelOptions())
+true
+
+julia> is_legacy(ModelOptions(gym_angio_transition = (110, 60), gym_factor = 0.25))
+true
+
+julia> is_legacy(ModelOptions(float64_literals = true))
+false
+```
+"""
+function is_legacy(o::ModelOptions)
+    return all(f -> !getfield(o, f), LEGACY_FIX_FLAGS) &&
+           all(f -> isequal(getfield(o, f), getfield(DEFAULT_MODEL_OPTIONS, f)), FORTRAN_FIXED_OPTIONS)
+end
+
 """
     model_options_from_dict(d::AbstractDict) -> ModelOptions
 
 Build options from a dictionary with string or symbol keys (for example the `[model]`
 table of an experiment TOML file). Unknown keys raise an `ArgumentError`.
+
+The name used before version 1.0, `fortran_single_literals` (`true` = single-precision
+literals), is still read so that configurations stored in earlier result files can be
+rebuilt: it is converted to `float64_literals = !value`, with a warning. Write
+`float64_literals` in new files.
 """
 function model_options_from_dict(d::AbstractDict)
     allowed = fieldnames(ModelOptions)
     kw = Dict{Symbol,Any}()
     for (k, v) in d
         s = Symbol(k)
+        if s === :fortran_single_literals
+            v isa Bool || throw(ArgumentError("model option 'fortran_single_literals' must be true or false, got $v"))
+            any(x -> Symbol(x) === :float64_literals, keys(d)) && throw(
+                ArgumentError("give either 'float64_literals' or its pre-1.0 name 'fortran_single_literals', not both"),
+            )
+            msg =
+                "model option 'fortran_single_literals' was renamed 'float64_literals', with the opposite " *
+                "meaning, in version 1.0; reading fortran_single_literals = $v as float64_literals = $(!v)"
+            @warn msg maxlog = 1
+            s, v = :float64_literals, !v
+        end
         s in allowed || throw(ArgumentError("unknown model option '$k'; allowed: " * join(String.(allowed), ", ")))
         kw[s] = v
     end
@@ -217,7 +293,7 @@ end
 
 Numerical constants actually used by the model (`ln 2`, solver tolerance and
 damping, Sr offset, RCO2 bounds, present-day checks), built from a
-[`ModelOptions`](@ref) by `resolve_constants`. When `fortran_single_literals = true`,
+[`ModelOptions`](@ref) by `resolve_constants`. Unless `float64_literals = true`,
 `ln 2`, the Sr offset and every option still at its Fortran default are rounded through
 `Float32`, as gfortran stores default-REAL literals in single precision (finding F-05);
 options set to other values are used as given. Internal; not part of the public API.
@@ -242,7 +318,7 @@ end
 @inline _lit(x::Float64, fortran_default::Float64, single::Bool) = _lit(x, single && x == fortran_default)
 
 @inline function resolve_constants(o::ModelOptions)
-    s = o.fortran_single_literals
+    s = !o.float64_literals   # round to single precision unless Float64 literals were asked for
     return ResolvedConstants(
         _lit(log(2.0), s),
         _lit(o.convergence_tol, 0.01, s),
