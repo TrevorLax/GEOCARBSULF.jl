@@ -7,6 +7,26 @@ decisions D1–D4 in `docs/src/porting_notes.md`). Version 1.x promises that the
 with its default options reproduces the legacy code: it passes the legacy comparison
 within `test/tolerances.toml` (see "Versioning" in `CONTRIBUTING.md`).
 
+### `real8` golden fixtures, and R's x87 precision for direct Fortran calls
+
+Drafted with an AI coding assistant (Claude Code, Claude Opus 5.5; see `AI_USAGE.md`).
+No change to the model, the golden test or any tolerance.
+
+- New `real8` fixture set in `test/fixtures/fortran/`: the unmodified Fortran compiled
+  with `-fdefault-real-8` (Rtools gfortran 14.3.0 through R 4.6.1, Windows 11), 100
+  prior draws plus 3 cases through the main model and the six supplemental variants.
+  The golden test runs it with `float64_literals = true`, which so far was compared
+  with the Fortran only for information (finding F-05). Julia agrees with it to
+  2.4e-11 relative before a failed step. Provenance and the mapping of the eight
+  affected literals are in `test/fixtures/README.md`.
+- `test/legacy_comparison/fortran_ffi.jl` calls the Fortran under R's x87 control word
+  (`0x037F`, 64-bit precision) and restores the caller's afterwards. A library built
+  by Rtools on Windows computes `exp`, `log` and `**` in x87 extended precision, and
+  Julia runs with `0x027F` (53-bit), so the same library called from Julia differed
+  from `.Fortran` in R by up to 1.3e-7 relative. That failed the bit-for-bit `ccall`
+  check of the legacy comparison in any fresh Windows checkout, and fixtures generated
+  that way were off by up to 8.5e-8 in O2. Linux is unaffected.
+
 ### Versioning contract and public API for 1.0
 
 Drafted with an AI coding assistant (Claude Code, Claude Opus 5.5; see `AI_USAGE.md`).

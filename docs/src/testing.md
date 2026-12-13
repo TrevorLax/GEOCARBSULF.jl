@@ -21,7 +21,9 @@ julia --project=. test/legacy_comparison/run_comparison.jl            # compare 
 The legacy comparison runs the unmodified R code on 1000 samples and feeds exactly
 those samples to Julia, using the default options (`float64_literals = false`). The
 `regression` golden test does the same on 100 of those samples stored in
-`test/fixtures/fortran/`, so it runs without R.
+`test/fixtures/fortran/`, so it runs without R. It also checks `float64_literals = true`
+against the `real8` fixtures, made from the same Fortran compiled with
+`-fdefault-real-8` (see `test/fixtures/README.md`).
 
 ## Tolerances
 
