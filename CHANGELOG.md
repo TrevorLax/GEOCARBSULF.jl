@@ -7,6 +7,25 @@ decisions D1–D4 in `docs/src/porting_notes.md`). Version 1.x promises that the
 with its default options reproduces the legacy code: it passes the legacy comparison
 within `test/tolerances.toml` (see "Versioning" in `CONTRIBUTING.md`).
 
+### `merge_results` reads pre-1.0 parts again; the fixture generator needs both libraries
+
+Drafted with an AI coding assistant (Claude Code, Claude Opus 5.5; see `AI_USAGE.md`).
+No change to the model, any default, tolerance, fixture or file under `legacy/`.
+
+- `merge_results` failed for some result files written before 1.0 that `load_result`
+  reads without error. For a part without a `legacy_compatible` provenance entry, the
+  stored `[model]` table is now decoded as `ExperimentConfig(summary)` decodes it, so
+  infinities stored as strings (`"-Inf"` in the default `glacial_intervals`) no longer
+  raise a `MethodError`. Inputs of the legacy code that 0.1.0 accepted and 1.0 rejects
+  (`gym_factor = 0`, `iteration_threshold = 1`) no longer raise an `ArgumentError`:
+  they do not affect `is_legacy`, so the part is judged without them. A hard-coded
+  option at a value 1.0 rejects is not at its default, so that part counts as not
+  legacy compatible.
+- `test/fixtures/generate_fortran_fixtures.jl` stops with an error, before writing any
+  file, when `run_geocarb_supp` cannot be loaded. It used to write only the inputs and
+  main outputs, leaving supplemental outputs of an earlier run paired with the new
+  inputs.
+
 ### Note on where the F-01 derivative comes from, and its 2.0.0 default
 
 Drafted with an AI coding assistant (Claude Code, Claude Opus 5.5; see `AI_USAGE.md`).

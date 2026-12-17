@@ -247,4 +247,30 @@
     pre1(r) = (o=deepcopy(r); delete!(o.provenance, "legacy_compatible"); o)
     @test merge_results([pre1(res), few]).provenance["legacy_compatible"] == "true"
     @test merge_results([res, pre1(res64)]).provenance["legacy_compatible"] == "false"
+    # files written before #16 stored infinities as strings (the default glacial
+    # intervals hold -Inf), and 0.1.0 accepted gym_factor = 0 and iteration_threshold = 1,
+    # which validate_options now rejects
+    strinf(x) =
+        if x isa AbstractDict
+            Dict{String,Any}(String(k) => strinf(v) for (k, v) in x)
+        elseif x isa AbstractVector
+            Any[strinf(v) for v in x]
+        elseif x isa AbstractFloat && isinf(x)
+            string(x)
+        else
+            x
+        end
+    function oldfile(r; kw...)
+        o = pre1(r)
+        o.config["model"] = merge(strinf(o.config["model"]), Dict{String,Any}(String(k) => v for (k, v) in kw))
+        return o
+    end
+    @test "-Inf" in Iterators.flatten(oldfile(res).config["model"]["glacial_intervals"])
+    @test merge_results([oldfile(res), few]).provenance["legacy_compatible"] == "true"
+    @test merge_results([oldfile(res64), few]).provenance["legacy_compatible"] == "false"
+    @test merge_results([oldfile(res; gym_factor=0.0), few]).provenance["legacy_compatible"] == "true"
+    @test merge_results([oldfile(res; iteration_threshold=1), few]).provenance["legacy_compatible"] == "true"
+    @test merge_results([oldfile(res64; iteration_threshold=1), few]).provenance["legacy_compatible"] == "false"
+    # a hard-coded option at a value no longer accepted is not at its default
+    @test merge_results([oldfile(res; dt=-1.0), few]).provenance["legacy_compatible"] == "false"
 end

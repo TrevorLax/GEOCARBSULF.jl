@@ -22,6 +22,9 @@ N = length(ARGS) >= 3 ? parse(Int, ARGS[3]) : 300
 main = fortran_symbol(something(find_fortran_lib(libdir, "run_geocarb"), "missing"), :run_geocarb_)
 supp = fortran_symbol(something(find_fortran_lib(libdir, "run_geocarb_supp"), "missing"), :run_geocarb_supp_)
 main === nothing && error("could not load run_geocarb from $libdir")
+# Without the supp library the LABEL_supp_* files of an earlier run would be left
+# paired with the new inputs, so stop before writing anything.
+supp === nothing && error("could not load run_geocarb_supp from $libdir")
 
 table = read_prior_table(datapath("GEOCARB_input_summaries_calib_all.csv"))
 tp = read_time_arrays(datapath("GEOCARB_input_arrays_NewDegassing.csv"))
@@ -80,9 +83,7 @@ function dump_runs(name, runs)
     end
 end
 dump_runs("main", [fortran_run(main, c[2], c[3]; iteration_threshold=c[4]) for c in cases])
-if supp !== nothing
-    for (nm, b, e, g, d) in supp_cfgs
-        dump_runs("supp_$nm", [fortran_run_supp(supp, c[2], c[3], b, e, g, d; iteration_threshold=c[4]) for c in cases])
-    end
+for (nm, b, e, g, d) in supp_cfgs
+    dump_runs("supp_$nm", [fortran_run_supp(supp, c[2], c[3], b, e, g, d; iteration_threshold=c[4]) for c in cases])
 end
 println("wrote fixtures for $(length(cases)) cases to $outdir")
