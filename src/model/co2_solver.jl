@@ -22,7 +22,8 @@
 #
 # `corrected` (finding F-01): the Fortran uses RCO2^(-exp_fnBb + ACT*GCM) in W, which is
 # the correct derivative only when exp_fnBb = 0.5. The exact exponent is
-# exp_fnBb + ACT*GCM - 1.
+# exp_fnBb + ACT*GCM - 1. The error is inherited from upstream GEOCARBSULF; `corrected`
+# is the opt-in fix (default `false` in v1, `true` from 2.0.0).
 @inline function _nonvascular_terms(R, t, RT, GEOG, gcm, p::ConstantParams, corrected::Bool, v_time_grouped::Bool)
     lr = nanlog(R)
     base = 1 + RT * gcm * lr - RT * p.Ws * (t / AGE_MAX) + RT * GEOG

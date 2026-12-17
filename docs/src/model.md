@@ -72,7 +72,9 @@ of options:
   options left at their Fortran defaults are rounded; a value you set yourself, such
   as `convergence_tol = 1e-6`, is always used exactly as given.
 - `corrected_newton_derivative`: the exact Newton derivative of the non-vascular
-  expression (finding F-01).
+  expression (finding F-01). The inexact derivative is inherited from the upstream
+  GEOCARBSULF code, so `false` reproduces the published model and `true` departs from
+  it. `true` will become the default in version 2.0.0.
 - `report_nan_target`: report a NaN mass-balance target as `NaNEncountered` rather than
   `NotConverged` (finding F-33; only the status changes).
 - `unified_vascular_blend`: blend the CO2-solver expressions over 380–350 Ma like `fE`
