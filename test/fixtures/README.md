@@ -44,10 +44,110 @@ julia --project=. test/fixtures/generate_fortran_fixtures.jl legacy/fortran/real
 On Windows use `.dll` instead of `.so`. Running the generator with label `original`
 overwrites the shipped files.
 
+## The shipped `real8` fixtures
+
+`real8_*` checks Julia's `float64_literals = true` path against compiled Fortran. The
+shipped `original` set checks only the default (`false`).
+
+### What `-fdefault-real-8` changes
+
+Both Fortran files declare every variable as `real(DP)`, with
+`DP = Selected_Real_Kind(15,307)`. The flag leaves explicit kinds alone, so it changes
+only the **unsuffixed real literals**, which become 8-byte instead of 4-byte. Most
+literals (`1.0`, `2.0`, `570.0`, `0.0`, …) are exact in single precision, so for them
+nothing changes. These are the only ones that are not exact (line numbers from
+`run_geocarb.f90`; `run_geocarb_supp.f90` has the same literals):
+
+| literal | use | lines | Julia counterpart |
+|---|---|---|---|
+| `log(2.0)` | `GCM = deltaT2X/log(2.0)`; evaluated in single precision in the original build | 310, 313 | `ln2` in `resolve_constants` |
+| `0.01` | Newton stopping criterion | 435, 461, 497 | `convergence_tol` |
+| `0.9` | Newton damping | 450, 489, 515 | `newton_damping` |
+| `0.2` | step shrink after a negative RCO2 | 452, 491, 517 | `newton_shrink` |
+| `0.7` | Sr offset in `Roc` | 393 | `SR_OFFSET` (`src/constants.jl`) |
+| `0.6` | lower RCO2 bound (the upper bound, `200.0`, is exact) | 524 | `rco2_bounds` |
+| `0.8`, `1.2` | present-day RCO2 check | 562 | `present_day_rco2` |
+
+These are the constants `resolve_constants` rounds through `Float32` unless
+`float64_literals = true`. A `real8` build therefore corresponds to
+`float64_literals = true` with the other options at their defaults, apart from the
+last-bit `exp`/`log`/`^` differences the tolerances allow for. If `original` passes and
+`real8` fails, a literal is mapped wrongly on the `true` path, or a new non-exact
+literal was added to the Fortran and not to `resolve_constants`.
+
+`-fdefault-real-8` also promotes `DOUBLE PRECISION` declarations and `1.0d0`-style
+literals to 16 bytes. The sources use neither. If they ever do, add
+`-fdefault-double-8`, or the `ccall` interface (which passes `Float64`) breaks.
+
+### Rebuilding it
+
+* **The label must be exactly `real8`.** `test_fortran_golden.jl` sets
+  `float64_literals = true` only for that label; under any other name the set is
+  tested with `false` and fails.
+* **Build both libraries the same way as the reference you compare with**, so that
+  `-fdefault-real-8` is the only difference. Keep `-fno-range-check`: the failure flag
+  `1.0/0.0` is folded at compile time and needs it.
+* **Build from a copy of the sources in a fresh directory.** `R CMD SHLIB` writes the
+  `.o` next to the source and reuses an up-to-date one, so a build in a folder that
+  already holds a single-precision object can silently link it.
+* **On Windows, Rtools links the gfortran runtime statically**, so the DLLs need only
+  the Windows C runtime. With another toolchain, put its runtime DLLs on `PATH`, or
+  `fortran_symbol` warns and the generator stops with `could not load run_geocarb`.
+* **x87 precision.** The Rtools build takes `exp`, `log` and `**` from MinGW's runtime,
+  which computes them in x87 extended precision, so their last bits depend on the
+  caller's x87 control word. R runs with `0x037F` (64-bit precision), Julia on Windows
+  with `0x027F` (53-bit). `fortran_ffi.jl` therefore calls the Fortran under R's
+  control word (`with_r_x87`), so the generator writes what `.Fortran` from R would
+  return. A set generated without it differs from R by up to 1.3e-7 relative, and
+  Julia's agreement with it drops from about 2e-11 to about 1e-7 before a failure.
+
+The commands used for the shipped set, from a copy of `legacy/fortran/src/*.f90` in a
+new directory (PowerShell):
+
+```text
+$env:PKG_FCFLAGS = '-fno-range-check -fdefault-real-8'
+$env:PKG_FFLAGS  = '-fno-range-check -fdefault-real-8'
+R CMD SHLIB -o run_geocarb.dll run_geocarb.f90
+R CMD SHLIB -o run_geocarb_supp.dll run_geocarb_supp.f90
+julia --project=. test/fixtures/generate_fortran_fixtures.jl <that directory> real8 100
+```
+
+### What it contains
+
+103 cases: `means` (prior means on the forcing centres), `draw1`…`draw100`
+(constants and forcings drawn from the priors with `StableRNG(20260101)`), and two
+edge cases, `huge_sensitivity` (`deltaT2X = 50`) and `negative_power_base`
+(`GEOG = -1e4`). All go through `run_geocarb` and the six supplemental variants
+(22 files, about 3 MB).
+
+The inputs are **not** those of `original`. The `original` rows are the R samples of
+the legacy comparison (seed 2026); `real8` uses the generator's own draws. To compare
+the two builds on identical inputs (for example, how many runs change acceptance,
+finding F-05), generate the single-precision build with the same generator and `N`
+under a new label (such as `original_gen`), so the shipped files stay intact.
+
+### Provenance
+
+| | |
+|---|---|
+| generated | 13 December 2026 |
+| OS | Windows 11 (x86-64) |
+| compiler | GNU Fortran (GCC) 14.3.0 from Rtools 4.5, called through `R CMD SHLIB` of R 4.6.1 |
+| compile flags | `-fno-range-check -fdefault-real-8 -O2 -mfpmath=sse -msse2 -mstackrealign` (`PKG_FCFLAGS` followed by R's `FCFLAGS`) |
+| link | `-shared -s -static-libgcc`, gfortran and quadmath runtimes linked statically |
+| x87 control word | `0x037F` (64-bit precision, as in R), set by `fortran_ffi.jl` |
+| generator | `generate_fortran_fixtures.jl` with the `fortran_ffi.jl` of the commit that adds this set, `N = 100` (103 cases) |
+
+Before a failed step, Julia with `float64_literals = true` agrees with this set to
+2.4e-11 relative at most (CO2 1.7e-11, O2 2.4e-11). A single-precision build made the
+same way (flags without `-fdefault-real-8`) on the same inputs differs from `real8` in
+about 12,000–12,150 cells per variant, and 27–32 CO2 cells per variant switch between
+valid and failed. So the flag does take effect.
+
 ## How the golden test judges a fixture
 
 The test runs Julia with `float64_literals = false` (the 1.x default) for every
-label except `real8`, which uses `true`. For each quantity it requires
+label except `real8` (exact match), which uses `true`. For each quantity it requires
 
 * the positions of `inf`/`NaN` to be identical (same steps fail);
 * values **before** a run's first failed step to agree within `rtol = 1e-8`;

@@ -42,7 +42,11 @@ digits. `compare.jl` then runs the Julia code on **exactly those inputs** and ch
 4. % outbound;
 5. the run at the prior means;
 6. the six supplemental-experiment settings of `run_geocarb_supp.f90`;
-7. if the Fortran library can be loaded from Julia, a direct `ccall` check.
+7. if the Fortran library can be loaded from Julia, a direct `ccall` check: the same
+   library called from Julia must return R's CO2 bit for bit. `fortran_ffi.jl` makes
+   the call under R's x87 control word (`0x037F`, 64-bit precision). Without that, a
+   library built by Rtools on Windows, whose `exp`, `log` and `**` run in x87 extended
+   precision, rounds differently under Julia's `0x027F` and the check fails.
 
 `Inf`/`NaN` must be in exactly the same places and % outbound must be identical.
 Finite values must satisfy `|a − b| ≤ atol + rtol·max(|a|, |b|)` with `atol = 1e-10`
