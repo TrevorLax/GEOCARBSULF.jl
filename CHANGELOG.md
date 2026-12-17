@@ -7,6 +7,18 @@ decisions D1–D4 in `docs/src/porting_notes.md`). Version 1.x promises that the
 with its default options reproduces the legacy code: it passes the legacy comparison
 within `test/tolerances.toml` (see "Versioning" in `CONTRIBUTING.md`).
 
+### Note on where the F-01 derivative comes from, and its 2.0.0 default
+
+Drafted with an AI coding assistant (Claude Code, Claude Opus 5.5; see `AI_USAGE.md`).
+Comments and documentation only: no change to the model, any default, tolerance,
+fixture or file under `legacy/`.
+
+- `corrected_newton_derivative` (finding F-01): the inexact Newton derivative is
+  inherited from the upstream GEOCARBSULF code, so `false` reproduces the published
+  model and `true` departs from it. `true` will become the default in version 2.0.0.
+  Stated in the CO2 solver comment, the `ModelOptions` docstring table,
+  `docs/src/model.md` and decision D1 in `docs/src/porting_notes.md`.
+
 ### `real8` golden fixtures, and R's x87 precision for direct Fortran calls
 
 Drafted with an AI coding assistant (Claude Code, Claude Opus 5.5; see `AI_USAGE.md`).

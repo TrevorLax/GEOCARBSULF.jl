@@ -103,7 +103,7 @@ they reproduce; they are notes for maintainers and do not appear in the document
 
 | | decision | implementation |
 |:--|:--|:--|
-| D1 | keep known quirks for parity; fixes are opt-in (every flag `false` = legacy; see `CONTRIBUTING.md`, "Versioning") | `float64_literals = false` (F-05, the 1.x default); `corrected_newton_derivative = false` (F-01); per-step failure semantics (F-08); /31 and 381 blend weights (F-10) |
+| D1 | keep known quirks for parity; fixes are opt-in (every flag `false` = legacy; see `CONTRIBUTING.md`, "Versioning") | `float64_literals = false` (F-05, the 1.x default); `corrected_newton_derivative = false` (F-01, inherited from upstream GEOCARBSULF; `true` becomes the default in 2.0.0); per-step failure semantics (F-08); /31 and 381 blend weights (F-10) |
 | D2 | Cretaceous stage 1 runs on the time-array centres | `run_on_time_centers = true` in `experiments/cretaceous/*.toml` (F-02) |
 | D3 | Cretaceous step at 90 Ma | `cretaceous_age = 90.0` (F-03); selected by age, not index |
 | D4 | temperature-only experiments may accept failed runs | `reject_failed_runs = false` by default (F-04) |
