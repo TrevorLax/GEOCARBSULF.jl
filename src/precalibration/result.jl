@@ -171,7 +171,26 @@ function _legacy_compatible(r::PrecalibrationResult)
     v = get(r.provenance, "legacy_compatible", nothing)
     v === nothing || return v == "true"
     m = get(r.config, "model", nothing)
-    return is_legacy(m === nothing ? ModelOptions() : model_options_from_dict(m))
+    m === nothing && return is_legacy(ModelOptions())
+    # older files stored ±Inf as strings, as in ExperimentConfig(summary)
+    d = _decode_legacy_floats(m)
+    opts = try
+        model_options_from_dict(d)
+    catch e
+        e isa ArgumentError || rethrow()
+        # Version 0.1.0 accepted legacy inputs that validate_options now rejects
+        # (gym_factor = 0, iteration_threshold = 1). They do not affect is_legacy, so
+        # classify without them.
+        try
+            model_options_from_dict(filter(p -> Symbol(first(p)) ∉ LEGACY_INPUT_OPTIONS, d))
+        catch e2
+            e2 isa ArgumentError || rethrow()
+            # a hard-coded option at a value no longer accepted is not at its default,
+            # so the part is not legacy compatible
+            return false
+        end
+    end
+    return is_legacy(opts)
 end
 
 """
