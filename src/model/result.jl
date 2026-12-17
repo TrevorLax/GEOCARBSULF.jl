@@ -19,7 +19,7 @@ result files (the `status` array of [`save_result`](@ref)) and are part of the p
 API: they are never renumbered or reused. A new status would get the next free code.
 
 `StepStatus` is exported; its values are public but not exported, so write
-`GeocarbPrecalibration.Converged` or `using GeocarbPrecalibration: Converged`.
+`GEOCARBSULF.Converged` or `using GEOCARBSULF: Converged`.
 """
 @enum StepStatus::UInt8 begin
     Converged = 0

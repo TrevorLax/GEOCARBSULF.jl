@@ -5,9 +5,9 @@ The table is generated from `src/parameters/names.jl`, the single source of trut
 names.
 
 ```@eval
-using GeocarbPrecalibration, Markdown
-using GeocarbPrecalibration: datapath
-const G = GeocarbPrecalibration
+using GEOCARBSULF, Markdown
+using GEOCARBSULF: datapath
+const G = GEOCARBSULF
 table = read_prior_table(datapath("GEOCARB_input_summaries_calib_all.csv"))
 rows = ["| name | meaning | units | prior | bounds |", "|:--|:--|:--|:--|:--|"]
 for n in CONSTANT_PARAMETER_NAMES

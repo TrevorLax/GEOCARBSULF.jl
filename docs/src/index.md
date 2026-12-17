@@ -1,4 +1,4 @@
-# GeocarbPrecalibration.jl
+# GEOCARBSULF.jl
 
 A Julia implementation of the **GEOCARBSULFvolc** long-term carbon-cycle model and of
 the **precalibration** workflow used by Wong et al. (2021), *A tighter constraint on
@@ -11,7 +11,7 @@ GEOCARB-type models are the standard tool for reconstructing Phanerozoic CO2 and
 for constraining Earth-system sensitivity from the geological record. The original
 precalibration code mixes R driver scripts with a compiled Fortran model, edits
 experiment settings in place, and is difficult to extend, test or run in parallel.
-GeocarbPrecalibration.jl gives the same model and workflow as one documented, tested
+GEOCARBSULF.jl gives the same model and workflow as one documented, tested
 Julia package. It reproduces the compiled Fortran to rounding error, which is checked
 continuously against the original code. Runs are deterministic across thread counts,
 experiments are declared in TOML files, and model variants are options rather than
@@ -20,9 +20,9 @@ copies of the source.
 ## Quick start
 
 ```jldoctest quickstart
-julia> using GeocarbPrecalibration
+julia> using GEOCARBSULF
 
-julia> using GeocarbPrecalibration: datapath   # public, not exported
+julia> using GEOCARBSULF: datapath   # public, not exported
 
 julia> table = read_prior_table(datapath("GEOCARB_input_summaries_calib_all.csv"));
 

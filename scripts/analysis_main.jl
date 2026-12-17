@@ -11,8 +11,8 @@
 # <dir>/som_parameters_table.csv. If CairoMakie is installed (in this project or in
 # your default environment), figures are written to <dir>/figures/.
 
-using GeocarbPrecalibration
-using GeocarbPrecalibration: write_csv, datapath
+using GEOCARBSULF
+using GEOCARBSULF: write_csv, datapath
 using TOML
 
 dir = isempty(ARGS) ? joinpath("results", "main") : ARGS[1]
@@ -83,7 +83,7 @@ if plotting && haskey(results, "ct_out30")
     r = results["ct_out30"]
     inp = result_inputs(r)
     proxy, tw, cw, table = inp.proxy, inp.temp_windows, inp.co2_windows, inp.prior_table
-    prior = TruncatedPrior(GeocarbPrecalibration.spec(table, :deltaT2X))
+    prior = TruncatedPrior(GEOCARBSULF.spec(table, :deltaT2X))
     pr = read_park_royer_2011(datapath("ParkRoyer2011_Fig3_85varred.csv"))
     figs = Dict(
         "model_vs_proxy.pdf" => () -> plot_model_vs_proxy(r, proxy, tw),

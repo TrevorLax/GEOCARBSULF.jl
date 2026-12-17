@@ -7,6 +7,42 @@ decisions D1–D4 in `docs/src/porting_notes.md`). Version 1.x promises that the
 with its default options reproduces the legacy code: it passes the legacy comparison
 within `test/tolerances.toml` (see "Versioning" in `CONTRIBUTING.md`).
 
+### Port author named in the package metadata
+
+Drafted with an AI coding assistant (Claude Code, Claude Opus 5.5; see `AI_USAGE.md`).
+No change to the model, any default, tolerance, fixture or file under `legacy/`.
+
+- Trevor Lax (<TL8649@rit.edu>) is the port author and maintainer: the address is in
+  `Project.toml` and `CITATION.cff`, it is the Code of Conduct's enforcement contact, and
+  the name replaces the placeholder first author of `paper/paper.md`. The authors'
+  ORCIDs and affiliations are still to be filled in.
+- The author placeholder check in `Release.yml` matched the bare placeholder prefix, so
+  the description of that check in `CI_CD_PLAN.md` would have stopped every release; it
+  now matches only the name and email placeholders themselves (the prefix followed by
+  an underscore and a capital letter).
+
+### Package renamed to GEOCARBSULF.jl, to match its repository
+
+Drafted with an AI coding assistant (Claude Code, Claude Opus 5.5; see `AI_USAGE.md`).
+No change to the model, any default, tolerance, fixture or file under `legacy/`.
+
+- The package and its module are now `GEOCARBSULF` (was `GeocarbPrecalibration`), so
+  the name matches the repository `TrevorLax/GEOCARBSULF.jl`, as the General
+  registry's automatic-merge guidelines expect (repository URL ending in
+  `/PackageName.jl.git`). The UUID is unchanged. `src/GeocarbPrecalibration.jl` is now
+  `src/GEOCARBSULF.jl` and the notebook is `notebooks/GEOCARBSULF_tour.ipynb`; code that
+  did `using GeocarbPrecalibration` must now do `using GEOCARBSULF`. Result files and
+  checkpoints are unaffected: they store only plain arrays, strings and dictionaries,
+  and the checkpoint fingerprint does not include the module name.
+- The README badges (CI, Legacy comparison, documentation, codecov), the install and
+  clone instructions, the documentation link, the Discussions link of the issue
+  template and the `deploydocs` fallback in `docs/make.jl` pointed at the placeholder
+  `OWNER/GeocarbPrecalibration.jl`, which does not exist; they now point at
+  `TrevorLax/GEOCARBSULF.jl` and `https://trevorlax.github.io/GEOCARBSULF.jl/`.
+- The placeholder check in `Release.yml` matched only `OWNER/GeocarbPrecalibration`;
+  it now matches any GitHub, codecov or GitHub Pages link whose owner is still the
+  `OWNER` placeholder.
+
 ### `merge_results` reads pre-1.0 parts again; the fixture generator needs both libraries
 
 Drafted with an AI coding assistant (Claude Code, Claude Opus 5.5; see `AI_USAGE.md`).
@@ -102,7 +138,7 @@ computed before, and no tolerance, fixture or file under `legacy/` changed.
   no longer exported: `datapath`, `accepts`, `Windows` and the `StepStatus` values
   (`Converged`, `NotConverged`, `NaNEncountered`, `RCO2OutOfRange`,
   `PresentDayCheckFailed`, `InvalidState`); write them qualified or import them
-  (`using GeocarbPrecalibration: datapath`). Also public, not exported: `IntervalList`,
+  (`using GEOCARBSULF: datapath`). Also public, not exported: `IntervalList`,
   `ConstantDesign`, `isfailure`, `model_options_from_dict`, `options_dict`.
 - **No longer exported, now internal:** `row_quantiles`, `gaussian_kde`, `bw_nrd0`,
   `linear_interpolator`, `acf_quantiles`, `survival_curve` (helpers of the analysis
@@ -189,7 +225,7 @@ engine outputs with the previous code. Results with the default options are unch
 - The exported names `update`, `temperature` and `validate` are now `update_params`,
   `surface_temperature`, `validate_config` (experiment configurations) and
   `validate_options` (`ModelOptions`). The old names work qualified
-  (`GeocarbPrecalibration.update`) with a deprecation warning (J-32).
+  (`GEOCARBSULF.update`) with a deprecation warning (J-32).
 - `ModelOptions` requires `gym_factor > 0` (0 made every run fail at 130 Ma) and
   `iteration_threshold ≥ 2` (J-12, J-26).
 - Checkpoint directories carry `checkpoint_manifest.toml`; directories written by
@@ -360,7 +396,7 @@ explicit `dt` (J-32). J-10 needed no change.
   failed step for each fixture set, variant and quantity, so a tolerance failure shows
   by how much.
 - New notebook tour, `notebooks/tour.jl` (Literate.jl source), generating
-  `notebooks/GeocarbPrecalibration_tour.ipynb` and the "Notebook tour" documentation
+  `notebooks/GEOCARBSULF_tour.ipynb` and the "Notebook tour" documentation
   page. Part 1 introduces the model and package and runs them; Part 2 runs the test
   groups in subprocesses and compares Julia with the original code at three levels
   (golden master; replay of stored R exports in a scratch copy; live R/Fortran run if
@@ -431,7 +467,7 @@ explicit `dt` (J-32). J-10 needed no change.
   every chunk into one `cat` call, which could overflow the stack with many chunks.
   Results are unchanged. Superseded when merged with the review fixes: J-31 already
   preallocates every output of `_assemble`, so its version was kept.
-- Notebook tour: a VS Code tip for when the *GeocarbPrecalibration* kernel does not
+- Notebook tour: a VS Code tip for when the *GEOCARBSULF* kernel does not
   appear, DOI links for Wong et al. (2021) and Park & Royer (2011), and "proves"
   reworded as "verifies" in the evidence-levels text and table.
 - Moving the notebook edits into `notebooks/tour.jl`, regenerating the notebook and

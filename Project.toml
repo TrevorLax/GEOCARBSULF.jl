@@ -1,6 +1,6 @@
-name = "GeocarbPrecalibration"
+name = "GEOCARBSULF"
 uuid = "3c593db0-cc9b-4f87-b47d-c0f7f44d13e6"
-authors = ["Trevor Lax", "Tony E. Wong"]
+authors = ["Trevor Lax <TL8649@rit.edu>", "Tony E. Wong"]
 version = "1.0.0"
 
 [deps]

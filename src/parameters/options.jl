@@ -51,7 +51,7 @@ here the ramp is off unless asked for.
 
 The model is written for `Float64` inputs and for ForwardDiff dual numbers built on
 `Float64` (derivatives through the whole run, including the CO2 solve). The numerical
-constants of [`ResolvedConstants`](@ref GeocarbPrecalibration.ResolvedConstants) are
+constants of [`ResolvedConstants`](@ref GEOCARBSULF.ResolvedConstants) are
 `Float64`, so other input types run but are not computed in their own precision:
 `Float32` inputs are promoted to `Float64` inside the CO2 solve and the outputs are
 stored as `Float32`, and `BigFloat` inputs are combined with constants of only

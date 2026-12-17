@@ -11,9 +11,9 @@
 include(joinpath(@__DIR__, "..", "lib", "common.jl"))
 job = read_job(ARGS[1])
 w = RawWriter(job)
-using GeocarbPrecalibration
+using GEOCARBSULF
 using TimerOutputs
-const GP = GeocarbPrecalibration
+const GP = GEOCARBSULF
 
 mode = jstr(job, "mode", "fixed")
 seed = jint(job, "seed", 2026)

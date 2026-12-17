@@ -1,16 +1,14 @@
 # startup_probe.jl: in-process part of the cold-start measurements (plan §3.1). Run in a
 # fresh process by run_timing.jl, which also times the whole process from outside.
-#   S1  `using GeocarbPrecalibration` (in process)
+#   S1  `using GEOCARBSULF` (in process)
 #   S2  input set-up: first call and warm
 #   S3  first model call (includes compilation) and a warm call
-t_using = @elapsed using GeocarbPrecalibration
-using GeocarbPrecalibration: datapath
+t_using = @elapsed using GEOCARBSULF
+using GEOCARBSULF: datapath
 include(joinpath(@__DIR__, "..", "lib", "common.jl"))
 job = read_job(ARGS[1])
 w = RawWriter(job)
-record!(
-    w; variant="J", component="S1", subcomponent="using GeocarbPrecalibration (in process)", mode="cold", wall_s=t_using
-)
+record!(w; variant="J", component="S1", subcomponent="using GEOCARBSULF (in process)", mode="cold", wall_s=t_using)
 function setup_inputs()
     table = read_prior_table(datapath("GEOCARB_input_summaries_calib_all.csv"))
     priors = build_priors(table)

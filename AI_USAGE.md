@@ -1,6 +1,6 @@
 # AI usage report
 
-This report says where generative-AI tools were used in GeocarbPrecalibration.jl,
+This report says where generative-AI tools were used in GEOCARBSULF.jl,
 what they were used for, and how their output was checked. It is the source of the
 "AI usage" page of the documentation and of the *AI usage disclosure* section of the
 JOSS paper (`paper/paper.md`). Keep the three consistent: edit this file, and update

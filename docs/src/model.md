@@ -1,7 +1,7 @@
 # The model
 
 ```@meta
-DocTestSetup = :(using GeocarbPrecalibration)
+DocTestSetup = :(using GEOCARBSULF)
 ```
 
 GEOCARBSULFvolc (Berner 2004, 2006a, 2006b, 2008; Royer et al. 2014) tracks the long-term
@@ -44,7 +44,7 @@ accept failed runs in the R code (finding F-04; see `reject_failed_runs`).
 For example, the "gym+timing+dT2X" experiment is
 
 ```jldoctest
-julia> using GeocarbPrecalibration: datapath
+julia> using GEOCARBSULF: datapath
 
 julia> table = read_prior_table(datapath("GEOCARB_input_summaries_calib_all.csv"));
 

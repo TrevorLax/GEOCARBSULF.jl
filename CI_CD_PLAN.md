@@ -1,11 +1,11 @@
-# CI/CD plan for GeocarbPrecalibration.jl (GEOCARB_juliaed)
+# CI/CD plan for GEOCARBSULF.jl (GEOCARB_juliaed)
 
 A self-contained summary of the pipeline built in November 2026, written so it can be set
 up again on a new computer, or rebuilt from scratch. State as of **19 November 2026**,
 including the follow-up pull request `ci/section-10-fixes`.
 
 - Repository: <https://github.com/TrevorLax/GEOCARBSULF.jl> (default branch `main`)
-- Package: `GeocarbPrecalibration.jl`, a Julia port of the GEOCARBSULFvolc model and
+- Package: `GEOCARBSULF.jl`, a Julia port of the GEOCARBSULFvolc model and
   the Latin-hypercube precalibration of Wong et al. (2021). The original R/Fortran code
   is kept unmodified in `legacy/`.
 - The canonical copy of every file named here is in the repository at `main`. The whole
@@ -140,7 +140,7 @@ pinned to `ubuntu-24.04`.
 ### 5.2 One tolerance file
 `test/tolerances.toml` (`rtol_clean = 1e-8`, `rtol_post = 1e-4`, `atol = 1e-10`) is read
 by `test/legacy_comparison/compare.jl` and `test/regression/test_fortran_golden.jl`,
-both through `GeocarbPrecalibration.TOML` (the package loads the TOML stdlib, so the
+both through `GEOCARBSULF.TOML` (the package loads the TOML stdlib, so the
 tests need no extra dependency). Finite values must satisfy
 `|a−b| ≤ atol + rtol·max(|a|,|b|)`, with `rtol_clean` before a run's first failed step
 and `rtol_post` at or after it (finding F-08). Inf/NaN positions and % outbound must be
@@ -361,10 +361,11 @@ pass` (85 `@test`s); the docs build without errors.
       fails.
 
 ### JOSS and release
-- [ ] Fill in the placeholders: `PORT_AUTHOR_NAME`/`PORT_AUTHOR_EMAIL` in `Project.toml`
-      and `CODE_OF_CONDUCT.md`; the author TODOs (name, ORCID, affiliation) in
-      `CITATION.cff`; `OWNER` in `README.md`, `CITATION.cff` and
-      `.github/ISSUE_TEMPLATE/config.yml`.
+- [x] Fill in the port author's name and email (Trevor Lax, <TL8649@rit.edu>) in
+      `Project.toml`, `CODE_OF_CONDUCT.md`, `CITATION.cff` and `paper/paper.md`;
+      `OWNER` in `README.md`, `CITATION.cff` and `.github/ISSUE_TEMPLATE/config.yml`.
+- [ ] Fill in the authors' ORCIDs and affiliations in `CITATION.cff` and
+      `paper/paper.md`.
 - [ ] Complete `AI_USAGE.md`: tools and versions used for the original port,
       involvement per area, review process.
 - [ ] Finish `paper/paper.md`: author block, *State of the field*, *Research impact

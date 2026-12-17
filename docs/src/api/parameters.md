@@ -5,7 +5,7 @@ Parameter names, the constant parameters and time-varying forcings, model option
 ## Parameter names
 
 ```@autodocs
-Modules = [GeocarbPrecalibration]
+Modules = [GEOCARBSULF]
 Private = false
 Pages = ["src/parameters/names.jl"]
 Order = [:module, :constant, :type, :function]
@@ -14,7 +14,7 @@ Order = [:module, :constant, :type, :function]
 ## Constant parameters
 
 ```@autodocs
-Modules = [GeocarbPrecalibration]
+Modules = [GEOCARBSULF]
 Private = false
 Pages = ["src/parameters/constant_params.jl"]
 Order = [:module, :constant, :type, :function]
@@ -23,7 +23,7 @@ Order = [:module, :constant, :type, :function]
 ## Time-varying forcings
 
 ```@autodocs
-Modules = [GeocarbPrecalibration]
+Modules = [GEOCARBSULF]
 Private = false
 Pages = ["src/parameters/time_forcings.jl"]
 Order = [:module, :constant, :type, :function]
@@ -32,7 +32,7 @@ Order = [:module, :constant, :type, :function]
 ## Model options
 
 ```@autodocs
-Modules = [GeocarbPrecalibration]
+Modules = [GEOCARBSULF]
 Private = false
 Pages = ["src/parameters/options.jl"]
 Order = [:module, :constant, :type, :function]
@@ -41,7 +41,7 @@ Order = [:module, :constant, :type, :function]
 ## Truncated priors
 
 ```@autodocs
-Modules = [GeocarbPrecalibration]
+Modules = [GEOCARBSULF]
 Private = false
 Pages = ["src/priors/priors.jl"]
 Order = [:module, :constant, :type, :function]

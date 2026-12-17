@@ -27,7 +27,7 @@
 # compilation). Also run by `GROUP=legacy julia --project=. -e "using Pkg; Pkg.test()"`.
 
 using Test
-using GeocarbPrecalibration
+using GEOCARBSULF
 
 include(joinpath(@__DIR__, "compare.jl"))
 

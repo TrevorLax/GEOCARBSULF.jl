@@ -1,4 +1,4 @@
-# # GeocarbPrecalibration.jl: a guided tour
+# # GEOCARBSULF.jl: a guided tour
 #
 # *The GEOCARBSULFvolc long-term carbon-cycle model in Julia: what it is, how to set
 # it up and run it, and the evidence that it reproduces the original R/Fortran code.*
@@ -44,20 +44,20 @@
 #    `julia notebooks/setup.jl`. It instantiates the package environment (used by the
 #    test cells), creates the separate notebook environment in `notebooks/` with the
 #    package, CairoMakie, IJulia and Literate, precompiles everything, installs a
-#    Jupyter kernel called *GeocarbPrecalibration* that starts Julia with all CPU
-#    threads, and writes `notebooks/GeocarbPrecalibration_tour.ipynb`. The first run
+#    Jupyter kernel called *GEOCARBSULF* that starts Julia with all CPU
+#    threads, and writes `notebooks/GEOCARBSULF_tour.ipynb`. The first run
 #    takes roughly 5 to 15 minutes, mostly precompiling CairoMakie.
 #    - In VS Code, if the kernel does not appear at first run, you may need to run
 #      "Developer: Reload Window" from the command palette, after which the list under
 #      Select Kernel > Select Another Kernel > Jupyter Kernels... should include
-#      *GeocarbPrecalibration 1.13* (the number is your Julia version).
+#      *GEOCARBSULF 1.13* (the number is your Julia version).
 # 4. **Opening the tour notebook.** Any Jupyter front end works:
-#    - JupyterLab, if you have it: `jupyter lab notebooks/GeocarbPrecalibration_tour.ipynb`;
+#    - JupyterLab, if you have it: `jupyter lab notebooks/GEOCARBSULF_tour.ipynb`;
 #    - VS Code with the Jupyter extension: open the `.ipynb` file;
 #    - without either: `julia --project=notebooks -e "using IJulia; jupyterlab(dir=pwd())"`
 #      (IJulia offers to install a private copy of Jupyter the first time).
 #
-#    Choose the kernel **GeocarbPrecalibration** and run the cells from top to bottom
+#    Choose the kernel **GEOCARBSULF** and run the cells from top to bottom
 #    (in JupyterLab: *Run → Run All Cells*).
 #
 # **Optional, only for level C of Part 2** (a live run of the original code):
@@ -79,10 +79,10 @@
 # > Fortran compiler, or already compiled libraries in `legacy/fortran`, the notebook
 # > skips level C and says why. Levels A and B never need R.
 
-using GeocarbPrecalibration
-using GeocarbPrecalibration: datapath  # public but not exported: import it by name
+using GEOCARBSULF
+using GEOCARBSULF: datapath  # public but not exported: import it by name
 using CairoMakie  # loading a Makie backend also loads the package's plotting extension
-include(joinpath(pkgdir(GeocarbPrecalibration), "notebooks", "tour_helpers.jl"))
+include(joinpath(pkgdir(GEOCARBSULF), "notebooks", "tour_helpers.jl"))
 set_tour_theme!()
 julia_version_check()
 
@@ -140,7 +140,7 @@ environment_table(env)
 #
 # ### 1.2 What this package is
 #
-# `GeocarbPrecalibration.jl` is a Julia port of the R/Fortran code of Wong et al.
+# `GEOCARBSULF.jl` is a Julia port of the R/Fortran code of Wong et al.
 # (2021) (`GEOCARB-precalibration`, by Tony Wong and Ying Cui). The original code is
 # kept, unmodified, in `legacy/` and is used as the test oracle in Part 2.
 #
@@ -741,7 +741,7 @@ environment_table(env)
 #-
 
 versioninfo()
-println("\nGeocarbPrecalibration ", env.package, " at commit ", env.commit)
+println("\nGEOCARBSULF ", env.package, " at commit ", env.commit)
 isnothing(resB) || println("level B report: ", resB.report)
 isnothing(resC) || println("level C report: ", resC.report)
 nothing

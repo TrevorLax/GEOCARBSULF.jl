@@ -2,7 +2,7 @@
 # run_timing.jl (which measures the whole process from outside):
 #   setup + precalibration (CO2 + temperature, stop after n_accept accepted) -> save ->
 #   analysis and figures on the shared ensemble (as the R pipeline must: finding N-2)
-t_load = @elapsed using GeocarbPrecalibration
+t_load = @elapsed using GEOCARBSULF
 include(joinpath(@__DIR__, "..", "lib", "common.jl"))
 job = read_job(ARGS[1])
 w = RawWriter(job)

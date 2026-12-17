@@ -6,8 +6,8 @@
 # plot_comparison.jl), so that the notebook shows exactly what CI checks. Keeping them
 # here keeps the notebook readable; every function is short and documented.
 
-using GeocarbPrecalibration
-using GeocarbPrecalibration:
+using GEOCARBSULF
+using GEOCARBSULF:
     datapath, Converged, NotConverged, NaNEncountered, RCO2OutOfRange, PresentDayCheckFailed, InvalidState
 using CairoMakie
 using InteractiveUtils  # versioninfo(); loaded by the REPL and IJulia, but not by Literate or scripts
@@ -17,11 +17,11 @@ using Statistics
 using Test
 using TOML
 
-const GP = GeocarbPrecalibration
+const GP = GEOCARBSULF
 const MK = CairoMakie.Makie
 
-const ROOT = let d = pkgdir(GeocarbPrecalibration)
-    d === nothing && error("GeocarbPrecalibration is not loaded from a checkout; run `julia notebooks/setup.jl`")
+const ROOT = let d = pkgdir(GEOCARBSULF)
+    d === nothing && error("GEOCARBSULF is not loaded from a checkout; run `julia notebooks/setup.jl`")
     d
 end
 const LEGACY_DIR = joinpath(ROOT, "legacy")
@@ -252,7 +252,7 @@ function detect_environment()
         julia=VERSION,
         threads=Threads.nthreads(),
         os=string(Sys.KERNEL, " ", Sys.ARCH),
-        package=pkgversion(GeocarbPrecalibration),
+        package=pkgversion(GEOCARBSULF),
         cairomakie=pkgversion(CairoMakie),
         commit=git_commit(),
         rscript,
@@ -275,7 +275,7 @@ function environment_table(env)
         ["Julia", string(env.julia), "≥ 1.13 required"],
         ["Threads", string(env.threads), env.threads == 1 ? "precalibration runs faster with more (see setup)" : ""],
         ["Operating system", env.os, ""],
-        ["GeocarbPrecalibration", string(env.package, " (commit ", env.commit, ")"), ""],
+        ["GEOCARBSULF", string(env.package, " (commit ", env.commit, ")"), ""],
         ["CairoMakie", string(env.cairomakie), ""],
         ["Rscript", env.rscript === nothing ? "✘ not found" : _esc(env.rscript), "level C"],
         ["R packages lhs, CholWishart, abind, MASS", yes(env.rpackages), "level C"],

@@ -9,16 +9,16 @@
 #   DOCS_DEPLOY=false  build (and doctest) on CI without deploying
 #
 # Regenerate doctest output after an intended change:
-#   julia --project=docs -e 'using Documenter, GeocarbPrecalibration;
-#       DocMeta.setdocmeta!(GeocarbPrecalibration, :DocTestSetup, :(using GeocarbPrecalibration); recursive=true);
-#       doctest(GeocarbPrecalibration; fix=true)'
+#   julia --project=docs -e 'using Documenter, GEOCARBSULF;
+#       DocMeta.setdocmeta!(GEOCARBSULF, :DocTestSetup, :(using GEOCARBSULF); recursive=true);
+#       doctest(GEOCARBSULF; fix=true)'
 using Documenter
-using GeocarbPrecalibration
+using GEOCARBSULF
 
 const ROOT = normpath(joinpath(@__DIR__, ".."))
 const ONCI = get(ENV, "CI", "false") == "true"
 
-DocMeta.setdocmeta!(GeocarbPrecalibration, :DocTestSetup, :(using GeocarbPrecalibration); recursive=true)
+DocMeta.setdocmeta!(GEOCARBSULF, :DocTestSetup, :(using GEOCARBSULF); recursive=true)
 
 # AI_USAGE.md at the repository root is the single source of the AI usage report; the
 # documentation page is generated from it (and is git-ignored).
@@ -58,7 +58,7 @@ let api_dir = joinpath(@__DIR__, "src", "api")
         append!(listed, [normpath(q[1]) for q in eachmatch(r"\"([^\"]+)\"", m[1])])
     end
     unlisted = Set{String}()
-    for multidoc in values(Docs.meta(GeocarbPrecalibration)), docstr in values(multidoc.docs)
+    for multidoc in values(Docs.meta(GEOCARBSULF)), docstr in values(multidoc.docs)
         raw = string(get(docstr.data, :path, ""))
         path = isempty(raw) ? "" : normpath(raw)
         any(p -> endswith(path, p), listed) || push!(unlisted, isempty(path) ? "(unknown file)" : relpath(path, ROOT))
@@ -71,8 +71,8 @@ let api_dir = joinpath(@__DIR__, "src", "api")
 end
 
 makedocs(;
-    sitename="GeocarbPrecalibration.jl",
-    modules=[GeocarbPrecalibration],
+    sitename="GEOCARBSULF.jl",
+    modules=[GEOCARBSULF],
     format=Documenter.HTML(; prettyurls=ONCI, edit_link="main"),
     pages=[
         "Home" => "index.md",
@@ -103,8 +103,6 @@ makedocs(;
 )
 
 if ONCI && get(ENV, "DOCS_DEPLOY", "true") == "true"
-    repo = get(
-        ENV, "DOCS_REPO", "github.com/" * get(ENV, "GITHUB_REPOSITORY", "OWNER/GeocarbPrecalibration.jl") * ".git"
-    )
+    repo = get(ENV, "DOCS_REPO", "github.com/" * get(ENV, "GITHUB_REPOSITORY", "TrevorLax/GEOCARBSULF.jl") * ".git")
     deploydocs(; repo=repo, devbranch="main", push_preview=true)
 end

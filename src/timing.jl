@@ -5,10 +5,10 @@
 # until someone calls
 #
 #     using TimerOutputs
-#     TimerOutputs.enable_debug_timings(GeocarbPrecalibration)
+#     TimerOutputs.enable_debug_timings(GEOCARBSULF)
 #
 # after which the methods are recompiled with the timers and the times accumulate in
-# `GeocarbPrecalibration.TIMER` (print it, or `TimerOutputs.reset_timer!` it).
+# `GEOCARBSULF.TIMER` (print it, or `TimerOutputs.reset_timer!` it).
 # The timer is shared: enable it only for single-threaded runs (`max_parallel = 1`),
 # because concurrent chunks would update it at the same time.
 

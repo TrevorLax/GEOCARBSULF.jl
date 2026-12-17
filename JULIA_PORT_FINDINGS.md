@@ -1,4 +1,4 @@
-# GeocarbPrecalibration (Julia): Compiled Findings and Recommended Fixes
+# GEOCARBSULF (Julia): Compiled Findings and Recommended Fixes
 
 This file combines two reviews of the Julia package, both from 2026-11-25:
 

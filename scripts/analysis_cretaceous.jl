@@ -21,7 +21,7 @@
 # Temperatures are `temp + T0` with the T0 of each result's configuration, and the
 # Cretaceous age is the `cretaceous_age` of the stage-1 configuration.
 
-using GeocarbPrecalibration
+using GEOCARBSULF
 using TOML
 
 root = isempty(ARGS) ? "results" : ARGS[1]

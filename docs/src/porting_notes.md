@@ -93,8 +93,8 @@ documentation describes behaviour only and this table is the one place to update
 | `subsample_indices` | | `analysis_and_plots.R:84-88` |
 | [`prior_posterior_table`](@ref) | | `analysis_and_plots.R:485-537` |
 | [`correlation_screen`](@ref) | | `analysis_and_plots.R:553-656` |
-| [`acf_quantiles`](@ref GeocarbPrecalibration.acf_quantiles) | | `analysis_and_plots.R:660-707` |
-| [`survival_curve`](@ref GeocarbPrecalibration.survival_curve) | | `analysis_supplemental_experiments.R:244-252` |
+| [`acf_quantiles`](@ref GEOCARBSULF.acf_quantiles) | | `analysis_and_plots.R:660-707` |
+| [`survival_curve`](@ref GEOCARBSULF.survival_curve) | | `analysis_supplemental_experiments.R:244-252` |
 
 Code comments inside function bodies still cite Fortran lines next to the expressions
 they reproduce; they are notes for maintainers and do not appear in the documentation.
@@ -110,7 +110,7 @@ they reproduce; they are notes for maintainers and do not appear in the document
 | D5 | chunked Latin hypercube | `constant_design = :chunked_lhs` (default); `:global_lhs` for the R design |
 | D6 | do not store covariance draws | `save_covariances = false`; `sample_keys` identify every sample |
 | D7 | JLD2 results plus CSV summaries | [`save_result`](@ref), [`write_summary_csvs`](@ref) |
-| D8 | single package | `GeocarbPrecalibration.jl`; the model core does not depend on the workflow |
+| D8 | single package | `GEOCARBSULF.jl`; the model core does not depend on the workflow |
 | D9 | GPL-3.0-or-later | `LICENSE` copied from the original |
 
 ## Deliberate differences from the R/Fortran code

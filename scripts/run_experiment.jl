@@ -18,7 +18,7 @@
 # provenance.toml. Replaces lhs_driver.R, lhs_driver_supp.R, lhs_driver_cret.R and
 # run_experiment.R.
 
-using GeocarbPrecalibration
+using GEOCARBSULF
 
 function main(args)
     isempty(args) && (

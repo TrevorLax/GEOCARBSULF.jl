@@ -120,8 +120,8 @@ jobs:
         with:
           name: notebook-${{ github.run_id }}
           path: |
-            notebooks/executed/GeocarbPrecalibration_tour.ipynb
-            notebooks/executed/GeocarbPrecalibration_tour.html
+            notebooks/executed/GEOCARBSULF_tour.ipynb
+            notebooks/executed/GEOCARBSULF_tour.html
           retention-days: 30
           if-no-files-found: warn
           overwrite: true # a re-run of this job replaces the artifact of the failed attempt
@@ -149,12 +149,12 @@ jobs:
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json tagName,name,isDraft \
             --jq '"release: \(.tagName) \(.name) (draft: \(.isDraft))"'
           # no --clobber: fails if a file of the same name is already attached
-          gh release upload "$TAG" executed/GeocarbPrecalibration_tour.html executed/GeocarbPrecalibration_tour.ipynb \
+          gh release upload "$TAG" executed/GEOCARBSULF_tour.html executed/GEOCARBSULF_tour.ipynb \
             --repo "$GITHUB_REPOSITORY"
           {
             echo "## Notebook attached to $TAG"
-            echo "- GeocarbPrecalibration_tour.html (open in a browser)"
-            echo "- GeocarbPrecalibration_tour.ipynb (open in Jupyter)"
+            echo "- GEOCARBSULF_tour.html (open in a browser)"
+            echo "- GEOCARBSULF_tour.ipynb (open in Jupyter)"
             echo
             echo "https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
           } >> "$GITHUB_STEP_SUMMARY"

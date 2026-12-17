@@ -1,11 +1,10 @@
-# GeocarbPrecalibration.jl
+# GEOCARBSULF.jl
 
-<!-- Replace OWNER with the GitHub account or organisation once the repository exists. -->
-[![CI](https://github.com/OWNER/GeocarbPrecalibration.jl/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/OWNER/GeocarbPrecalibration.jl/actions/workflows/CI.yml)
-[![Legacy comparison](https://github.com/OWNER/GeocarbPrecalibration.jl/actions/workflows/Legacy.yml/badge.svg?branch=main)](https://github.com/OWNER/GeocarbPrecalibration.jl/actions/workflows/Legacy.yml)
-[![Docs (stable)](https://img.shields.io/badge/docs-stable-blue.svg)](https://OWNER.github.io/GeocarbPrecalibration.jl/stable/)
-[![Docs (dev)](https://img.shields.io/badge/docs-dev-blue.svg)](https://OWNER.github.io/GeocarbPrecalibration.jl/dev/)
-[![codecov](https://codecov.io/gh/OWNER/GeocarbPrecalibration.jl/branch/main/graph/badge.svg)](https://codecov.io/gh/OWNER/GeocarbPrecalibration.jl)
+[![CI](https://github.com/TrevorLax/GEOCARBSULF.jl/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/TrevorLax/GEOCARBSULF.jl/actions/workflows/CI.yml)
+[![Legacy comparison](https://github.com/TrevorLax/GEOCARBSULF.jl/actions/workflows/Legacy.yml/badge.svg?branch=main)](https://github.com/TrevorLax/GEOCARBSULF.jl/actions/workflows/Legacy.yml)
+[![Docs (stable)](https://img.shields.io/badge/docs-stable-blue.svg)](https://trevorlax.github.io/GEOCARBSULF.jl/stable/)
+[![Docs (dev)](https://img.shields.io/badge/docs-dev-blue.svg)](https://trevorlax.github.io/GEOCARBSULF.jl/dev/)
+[![codecov](https://codecov.io/gh/TrevorLax/GEOCARBSULF.jl/branch/main/graph/badge.svg)](https://codecov.io/gh/TrevorLax/GEOCARBSULF.jl)
 [![Code Style: Blue](https://img.shields.io/badge/code%20style-blue-4495d1.svg)](https://github.com/JuliaDiff/BlueStyle)
 <!-- After the first Zenodo release: [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.XXXXXXX.svg)](https://doi.org/10.5281/zenodo.XXXXXXX) -->
 
@@ -49,22 +48,22 @@ You can install it from GitHub:
 
 ```julia
 using Pkg
-Pkg.add(url = "https://github.com/OWNER/GeocarbPrecalibration.jl")
+Pkg.add(url = "https://github.com/TrevorLax/GEOCARBSULF.jl")
 ```
 
 or, to work on the code, clone the repository and instantiate its environment:
 
 ```text
-git clone https://github.com/OWNER/GeocarbPrecalibration.jl
-cd GeocarbPrecalibration.jl
+git clone https://github.com/TrevorLax/GEOCARBSULF.jl
+cd GEOCARBSULF.jl
 julia --project=. -e "using Pkg; Pkg.instantiate()"
 ```
 
 ## Quick-start example
 
 ```julia
-using GeocarbPrecalibration
-using GeocarbPrecalibration: datapath   # public, not exported
+using GEOCARBSULF
+using GEOCARBSULF: datapath   # public, not exported
 
 table  = read_prior_table(datapath("GEOCARB_input_summaries_calib_all.csv"))
 arrays = read_time_arrays(datapath("GEOCARB_input_arrays_NewDegassing.csv"))
@@ -77,11 +76,11 @@ climate_sensitivity_summary(res)
 
 ## Notebook tour
 
-[`notebooks/GeocarbPrecalibration_tour.ipynb`](notebooks/GeocarbPrecalibration_tour.ipynb)
+[`notebooks/GEOCARBSULF_tour.ipynb`](notebooks/GEOCARBSULF_tour.ipynb)
 introduces the model and the package, runs it, and then runs the test suite and the
 comparison with the original R/Fortran code, with figures of how close the agreement
 is. Set it up once with `julia notebooks/setup.jl` and open it in JupyterLab or VS Code
-(kernel "GeocarbPrecalibration"). Its source is `notebooks/tour.jl`; it is also the
+(kernel "GEOCARBSULF"). Its source is `notebooks/tour.jl`; it is also the
 "Notebook tour" page of the documentation, which shows the outputs and figures of one
 full run made with `julia --project=notebooks -t auto notebooks/build.jl --docs-page`
 and committed in `docs/src/generated/`. The documentation build fails if `tour.jl` or
@@ -137,7 +136,7 @@ paper/          JOSS paper (paper.md, paper.bib)
 
 ## Documentation
 
-The documentation is online at <https://OWNER.github.io/GeocarbPrecalibration.jl/stable/>.
+The documentation is online at <https://trevorlax.github.io/GEOCARBSULF.jl/stable/>.
 To build it locally, with all doctests, run `julia --project=docs docs/make.jl` (after
 `Pkg.instantiate()` in the docs environment). Start with [the model](docs/src/model.md),
 [precalibration](docs/src/precalibration.md), [experiments](docs/src/experiments.md)

@@ -2,8 +2,8 @@
 #   julia --project=. -e 'using Pkg; Pkg.add("BenchmarkTools")'   (or install it globally)
 #   julia --project=. benchmark/benchmarks.jl
 using BenchmarkTools
-using GeocarbPrecalibration
-using GeocarbPrecalibration: StableRNG, datapath
+using GEOCARBSULF
+using GEOCARBSULF: StableRNG, datapath
 
 table = read_prior_table(datapath("GEOCARB_input_summaries_calib_all.csv"))
 tp = read_time_arrays(datapath("GEOCARB_input_arrays_NewDegassing.csv"))

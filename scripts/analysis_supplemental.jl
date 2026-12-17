@@ -9,7 +9,7 @@
 # the share of its accepted samples whose temperature % outbound is below 40, 30 and
 # 25 %, and ΔT2x quantiles. Writes results/supplemental/numbers.toml.
 
-using GeocarbPrecalibration
+using GEOCARBSULF
 using TOML
 
 root = isempty(ARGS) ? "results" : ARGS[1]

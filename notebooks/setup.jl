@@ -11,9 +11,9 @@
 #    always uses the code next to it), CairoMakie, IJulia, Literate; then precompiles
 #    it (several minutes the first time, mostly CairoMakie). No `Pkg.develop`: it would
 #    write this computer's absolute path into the committed Project.toml;
-# 3. installs a Jupyter kernel "GeocarbPrecalibration" that starts this Julia with the
+# 3. installs a Jupyter kernel "GEOCARBSULF" that starts this Julia with the
 #    notebook environment and all CPU threads;
-# 4. writes notebooks/GeocarbPrecalibration_tour.ipynb from notebooks/tour.jl.
+# 4. writes notebooks/GEOCARBSULF_tour.ipynb from notebooks/tour.jl.
 #
 # Run it again with another Julia version (for example `julia +1.14 notebooks/setup.jl`)
 # to get a kernel for that version; the kernel name includes the version.
@@ -28,10 +28,10 @@ const NB = @__DIR__
 # The notebook environment finds the package through `[sources]` with a path relative
 # to notebooks/. An absolute path (written by an earlier `Pkg.develop`) would tie the
 # committed file to one computer, so refuse to go on with one.
-let src = get(get(TOML.parsefile(joinpath(NB, "Project.toml")), "sources", Dict()), "GeocarbPrecalibration", Dict())
+let src = get(get(TOML.parsefile(joinpath(NB, "Project.toml")), "sources", Dict()), "GEOCARBSULF", Dict())
     p = get(src, "path", nothing)
     (p isa String && !isabspath(p)) || error(
-        "notebooks/Project.toml must contain `[sources]` GeocarbPrecalibration = {path = \"..\"}, got $(repr(src)). " *
+        "notebooks/Project.toml must contain `[sources]` GEOCARBSULF = {path = \"..\"}, got $(repr(src)). " *
         "Restore it with `git checkout -- notebooks/Project.toml`.",
     )
 end
@@ -51,9 +51,7 @@ if "--no-kernel" in ARGS
 else
     println("3/4  Jupyter kernel")
     @eval using IJulia
-    Base.invokelatest(
-        IJulia.installkernel, "GeocarbPrecalibration", "--project=$NB"; env=Dict("JULIA_NUM_THREADS" => "auto")
-    )
+    Base.invokelatest(IJulia.installkernel, "GEOCARBSULF", "--project=$NB"; env=Dict("JULIA_NUM_THREADS" => "auto"))
 end
 
 println("4/4  notebook")
@@ -62,7 +60,7 @@ Base.invokelatest(main, String[])
 
 println("""
 
-        Done. Open notebooks/GeocarbPrecalibration_tour.ipynb in JupyterLab or VS Code and choose the
-        kernel "GeocarbPrecalibration". Without a Jupyter installation:
+        Done. Open notebooks/GEOCARBSULF_tour.ipynb in JupyterLab or VS Code and choose the
+        kernel "GEOCARBSULF". Without a Jupyter installation:
             julia --project=notebooks -e "using IJulia; jupyterlab(dir=pwd())"
         """)

@@ -2,7 +2,7 @@
 
 # StableRNGs, Distributions and Statistics are dependencies of the package; reach them
 # through it so that the test environment needs no extra entries.
-using GeocarbPrecalibration: datapath, StableRNG, Distributions, Statistics
+using GEOCARBSULF: datapath, StableRNG, Distributions, Statistics
 
 const PRIOR_FILE = datapath("GEOCARB_input_summaries_calib_all.csv")
 const ARRAY_FILE = datapath("GEOCARB_input_arrays_NewDegassing.csv")

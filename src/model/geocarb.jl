@@ -14,7 +14,7 @@ the run starts.
 # Examples
 
 ```jldoctest
-julia> using GeocarbPrecalibration: datapath
+julia> using GEOCARBSULF: datapath
 
 julia> table = read_prior_table(datapath("GEOCARB_input_summaries_calib_all.csv"));
 

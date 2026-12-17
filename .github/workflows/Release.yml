@@ -52,7 +52,7 @@ jobs:
           grep -qE "^## +v?${v//./\\.}( |$)" CHANGELOG.md || { echo "::error file=CHANGELOG.md::no '## $v' section in CHANGELOG.md"; fail=1; }
           if grep -qiE "^## +v?${v//./\\.} .*unreleased" CHANGELOG.md; then echo "::error file=CHANGELOG.md::section $v is still marked unreleased"; fail=1; fi
           if grep -n 'TODO' AI_USAGE.md paper/paper.md paper/paper.bib CITATION.cff; then echo "::error::TODO placeholders left in the AI usage report, paper or citation metadata"; fail=1; fi
-          if grep -rn 'PORT_AUTHOR\|OWNER/GeocarbPrecalibration' --include='*.md' --include='*.toml' --include='*.cff' --include='*.yml' --include='*.bib' . | grep -v '^./.github/workflows/'; then
+          if grep -rn 'PORT_AUTHOR_[A-Z]\|github\.com/OWNER/[A-Za-z]\|/gh/OWNER/\|OWNER\.github\.io' --include='*.md' --include='*.toml' --include='*.cff' --include='*.yml' --include='*.bib' . | grep -v '^./.github/workflows/'; then
             echo "::error::author/owner placeholders are left (see above)"; fail=1
           fi
           exit $fail
@@ -105,8 +105,8 @@ jobs:
         run: |
           ls -l "$NB"
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
-            --title "GeocarbPrecalibration.jl $TAG" --notes-file release_notes.md \
-            "$NB/GeocarbPrecalibration_tour.html" "$NB/GeocarbPrecalibration_tour.ipynb"
+            --title "GEOCARBSULF.jl $TAG" --notes-file release_notes.md \
+            "$NB/GEOCARBSULF_tour.html" "$NB/GEOCARBSULF_tour.ipynb"
           gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,assets \
             --jq '"draft: \(.isDraft); assets: \([.assets[].name] | join(", "))"'

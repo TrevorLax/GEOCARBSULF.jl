@@ -20,7 +20,7 @@ dependencies in its provenance (`environment_provenance()`), so a result can be 
 against this manifest:
 
 ```julia
-using GeocarbPrecalibration, SHA
+using GEOCARBSULF, SHA
 res = load_result("results/main/ct_out30/result.jld2")
 res.provenance["manifest_sha256"] == bytes2hex(open(sha256, "reproduce/Manifest.toml"))
 ```

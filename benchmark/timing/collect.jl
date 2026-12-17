@@ -276,7 +276,7 @@ end
 compare!(
     "S1 cold start, process + packages",
     vals(; impl="R", variant="R0", component="S1", sub="process + packages + dyn.load", mode="cold"),
-    vals(; impl="julia", variant="J", component="S1", sub="process + using GeocarbPrecalibration", mode="cold");
+    vals(; impl="julia", variant="J", component="S1", sub="process + using GEOCARBSULF", mode="cold");
     note="<1× means R starts faster",
 )
 compare!(
@@ -958,7 +958,7 @@ push!(
         end,
     ),
 )
-sj = med(vals(; impl="julia", variant="J", component="S1", sub="process + using GeocarbPrecalibration", mode="cold"))
+sj = med(vals(; impl="julia", variant="J", component="S1", sub="process + using GEOCARBSULF", mode="cold"))
 sr = med(vals(; impl="R", variant="R0", component="S1", sub="process + packages + dyn.load", mode="cold"))
 per_r = isempty(e2r) ? NaN : e2r[maximum(keys(e2r))]
 per_j = haskey(e2j, "J1") ? e2j["J1"][maximum(keys(e2j["J1"]))] : NaN
@@ -1051,7 +1051,7 @@ p(
     "implemented yet.",
 )
 p("- G1 is measured without a PrecompileTools workload and without a sysimage (plan §3.8 lists those as variants).")
-p("- S1b compiles GeocarbPrecalibration only; its dependencies are compiled once per Julia depot.")
+p("- S1b compiles GEOCARBSULF only; its dependencies are compiled once per Julia depot.")
 haskey(env, "r_packages") &&
     occursin("bench NOT INSTALLED", env["r_packages"]) &&
     p(
