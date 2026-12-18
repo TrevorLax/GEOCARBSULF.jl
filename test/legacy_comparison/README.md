@@ -77,6 +77,43 @@ The report is written to `test/legacy_comparison/output/comparison_report.txt`.
 The Julia outputs are saved next to the R exports (`output/julia/`), and the
 statistics of every check go to `output/comparison_stats.csv`.
 
+`output/legacy_meta.txt`, which the report repeats at the top, records how the R run was
+made. For each Fortran library it gives the path, date, MD5, the compiler named inside the
+file, and whether this run compiled it. It also gives the compiler and flags that
+`R CMD SHLIB` uses on this computer. Those describe a library only if it says
+`compiled by this run: yes`: an existing library is used as it is, whatever built it. To
+test with a library of known origin, delete the two in `legacy/fortran/` and any `.o` in
+`legacy/fortran/src/` first.
+
+### The libraries on the maintainer's computer
+
+Git ignores the compiled libraries, and `legacy_meta.txt` is overwritten by every run, so
+the last rebuild is recorded here. If the MD5 sums in `legacy_meta.txt` match, the run
+used these libraries.
+
+| | |
+|---|---|
+| built | 18 December 2026, by `run_legacy.R` (both libraries deleted first) |
+| OS | Windows 11 (x86-64) |
+| compiler | GNU Fortran (GCC) 14.3.0 from Rtools 4.5, called through `R CMD SHLIB` of R 4.6.1 |
+| compile flags | `-fno-range-check -O2 -mfpmath=sse -msse2 -mstackrealign` (`PKG_FCFLAGS`, then R's `FCFLAGS`; R's `FPICFLAGS` is empty on Windows) |
+| link | `gcc -shared -s -static-libgcc … -lgfortran -lquadmath … -lR`, gfortran and quadmath runtimes linked statically |
+| `run_geocarb.dll` | MD5 `ea6e07fc7ee4b367df99b8c483343d15` |
+| `run_geocarb_supp.dll` | MD5 `9f13958d21b141fea7b5ae5c32f3ab98` |
+
+The MD5 sums identify these two files only: each build contains its own time stamp, so
+building again with the same flags gives other sums. The compile commands were, in
+`legacy/fortran/src`:
+
+```text
+gfortran -fno-range-check -O2 -mfpmath=sse -msse2 -mstackrealign -c run_geocarb.f90 -o run_geocarb.o
+gfortran -fno-range-check -O2 -mfpmath=sse -msse2 -mstackrealign -c run_geocarb_supp.f90 -o run_geocarb_supp.o
+```
+
+All 84 comparisons pass with them. Until then `run_geocarb.dll` was an unoptimised WinLibs
+GCC 16.1.0 build, the one behind the `original_main_*` fixtures
+(`test/fixtures/README.md`, "Provenance").
+
 ## Figures
 
 If [CairoMakie](https://docs.makie.org) can be loaded, `run_comparison.jl` finishes by

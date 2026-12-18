@@ -17,13 +17,47 @@ appear as `inf` (CO2, O2) exactly as the Fortran wrote them.
 
 ## The shipped `original` fixtures
 
-The `original_*` files were produced by the **unmodified R/Fortran code** (the DLLs
-compiled by R with its own gfortran, Rtools 4.5 / gfortran 14.3 on Windows): the first
+The `original_*` files were produced by the **unmodified R/Fortran code** on Windows: the first
 100 prior samples of the legacy comparison (`test/legacy_comparison/run_legacy.R`,
 seed 2026, `iteration_threshold = 10`) and the same 100 samples through the six
 supplemental variants. They were converted from the R exports in
 `test/legacy_comparison/output/` to the format above. The values are full-precision
 decimal representations of the Fortran's doubles.
+
+### Provenance
+
+The two libraries came from **different compilers**. Nothing was recorded when the set was
+made. This table was worked out on 18 December 2026 from the two DLLs. They were replaced
+in `legacy/fortran/` the same day (`test/legacy_comparison/README.md`). The old ones are
+kept in `test/legacy_comparison/output/libraries_2026-10/` on the maintainer's computer,
+which git ignores.
+
+| | `original_inputs`, `original_main_*` | `original_supp_*` |
+|---|---|---|
+| generated | between 30 October 2026 (date of the supp library) and 6 November 2026 (first commit) | the same |
+| OS | Windows 11 (x86-64) | the same |
+| library | `run_geocarb.dll`, 29 October 2026, MD5 `8bb3c354d8acd0ad32b25818d845a728` | `run_geocarb_supp.dll`, 30 October 2026, MD5 `d4946f2f4d52c9bef91c419106f7b203` |
+| compiler | GCC 16.1.0 from WinLibs (MinGW-W64 x86_64-ucrt-posix-seh, r2) | GCC 14.3.0 from Rtools 4.5 |
+| compile flags | command not recorded. No optimisation: the machine code of `run_geocarb` has the same instruction sequence as an Rtools build with `-O0`. `-fno-range-check` is needed to compile the file at all | command not recorded. Consistent with `R CMD SHLIB` in `run_legacy.R`: `-fno-range-check -O2 -mfpmath=sse -msse2 -mstackrealign` |
+| `exp`, `log`, `**` | from the Windows C runtime (UCRT) | from MinGW's runtime, linked statically (x87) |
+| x87 control word | `0x037F`, set by R | the same |
+| generator | `test/legacy_comparison/run_legacy.R`, seed 2026, first 100 samples | the same |
+
+How far this is verified, with `run_legacy.R` under R 4.6.1:
+
+* with these two old DLLs it reproduces all 21 output files bit for bit;
+* with both libraries freshly built by `R CMD SHLIB` (Rtools gfortran 14.3.0), it
+  reproduces the 18 `original_supp_*` files bit for bit, but not the three
+  `original_main_*` files: 357 to 611 of the 5,800 cells differ, by at most 3.7e-9
+  relative. The main files therefore did not come from an Rtools build;
+* an Rtools build without optimisation gives the same numbers as the `-O2` build, so the
+  difference comes from the maths library, not from the optimisation level. For the same
+  reason the fixtures cannot confirm the flags of the supp library.
+
+The differences are far inside the tolerances below, so the golden test is unaffected.
+`run_legacy.R` now writes the date, MD5 and compiler of each library, and the compiler and
+flags of `R CMD SHLIB`, to `legacy_meta.txt`. That file is not committed, so copy those
+lines into this table if the set is ever regenerated.
 
 ## Regenerating, or adding another build
 

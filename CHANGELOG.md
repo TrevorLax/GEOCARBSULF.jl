@@ -33,6 +33,23 @@ options compute exactly what they computed before.
   now says that the experiment settings wait for 2.0 as well. The forcing prior (F-32) is
   not decided.
 
+### Provenance of the Fortran libraries and the `original` fixtures (F-22)
+
+Drafted with an AI coding assistant (Claude Code, Claude Opus 5.5; see `AI_USAGE.md`).
+No change to the model, any default, tolerance, fixture file or file under `legacy/`.
+
+- `test/legacy_comparison/run_legacy.R` writes to `legacy_meta.txt`, for each Fortran
+  library, its path, date, MD5, the compiler named inside the file and whether the run
+  compiled it, plus the compiler version and full flags of `R CMD SHLIB`.
+- `test/fixtures/README.md` has a provenance table for the `original` fixture set, and
+  corrects where it came from: the main-model files were made with a library built by
+  WinLibs GCC 16.1.0 without optimisation, not by Rtools. Only the supplemental files come
+  from Rtools gfortran 14.3.0. An Rtools build differs from the main files by at most
+  3.7e-9 relative, inside the tolerances.
+- The maintainer's two libraries in `legacy/fortran/` (not tracked by git) were rebuilt with
+  Rtools gfortran 14.3.0 through `R CMD SHLIB`; all 84 comparisons pass.
+  `test/legacy_comparison/README.md` records the compiler, flags and MD5 sums.
+
 ### Port author named in the package metadata
 
 Drafted with an AI coding assistant (Claude Code, Claude Opus 5.5; see `AI_USAGE.md`).
