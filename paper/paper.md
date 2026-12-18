@@ -93,7 +93,7 @@ Faithfulness to the original is treated as a testable property:
   O2 and temperature for 1000 prior samples and six supplemental variants, within a
   relative tolerance of $10^{-8}$ (or $10^{-4}$ after a run's first failed step), with
   identical failure positions and acceptance statistics.
-- Golden-master fixtures from the compiled Fortran pin the results on Linux, macOS and
+- Golden-master fixtures from the compiled Fortran pin the results on Linux and
   Windows without needing R.
 
 During the port, a review of the original code found discrepancies in it. For

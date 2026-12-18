@@ -107,7 +107,7 @@ Hooks are a convenience, not a guarantee: they're installed per clone, and
 
 | workflow | trigger | required check | purpose |
 |:--|:--|:--|:--|
-| `CI.yml` | push, PR, `v*` tags | **CI result** | `Pkg.test()` on Ubuntu, macOS and Windows × Julia 1.13 and 1; a 4-thread job; a `pre` job allowed to fail; Codecov from one cell; one aggregate job gives a stable check name |
+| `CI.yml` | push, PR, `v*` tags | **CI result** | `Pkg.test()` on Ubuntu and Windows × Julia 1.13 and 1; a 4-thread job; a `pre` job allowed to fail; Codecov from one cell; one aggregate job gives a stable check name |
 | `Legacy.yml` | push (all branches), PR, dispatch, `workflow_call` | **Legacy comparison** | the live R/Fortran comparison on the pinned toolchain, then the fixture-provenance check (section 5.3). Input `latest: true` switches to `ubuntu-latest`, the newest R release and the newest CRAN |
 | `Docs.yml` | push, tags, PR | **Documentation** | docstring doctests, then `docs/make.jl` (strict, manual doctests, `checkdocs = :exports`); deploys to `gh-pages` with `GITHUB_TOKEN`; checkout without persisted credentials |
 | `Format.yml` | push, PR | **Formatting** | `format("."; overwrite = false)` with `--project=tools/format` |

@@ -51,6 +51,20 @@ No change to the model, any default, tolerance, fixture file or file under `lega
   Rtools gfortran 14.3.0 through `R CMD SHLIB`; all 84 comparisons pass.
   `test/legacy_comparison/README.md` records the compiler, flags and MD5 sums.
 
+### CI no longer runs on macOS
+
+Drafted with an AI coding assistant (Claude Code, Claude Opus 5.5; see `AI_USAGE.md`).
+No change to the model, any default, tolerance, fixture or file under `legacy/`.
+
+- `CI.yml` tests on Linux and Windows only; the two `macos-latest` jobs (Julia 1.13 and
+  1) are gone from pushes, pull requests and tags. GitHub's macOS arm64 runners are
+  short of capacity: a job that was never given a runner is cancelled, which failed
+  *CI result* although every test that ran had passed. The check names are unchanged.
+- The package is therefore no longer tested on macOS, and the golden-master fixtures
+  are no longer checked there. The README, testing page, `CI_CD_PLAN.md`, `AI_USAGE.md`
+  and the paper now say Linux and Windows. The notebook tour (section 2.3) still says that CI
+  runs on macOS; its text will be corrected the next time the page is regenerated.
+
 ### Port author named in the package metadata
 
 Drafted with an AI coding assistant (Claude Code, Claude Opus 5.5; see `AI_USAGE.md`).
