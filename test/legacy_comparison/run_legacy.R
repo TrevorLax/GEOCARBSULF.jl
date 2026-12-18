@@ -56,14 +56,16 @@ suppressPackageStartupMessages({
 
 ## ---- compiled Fortran ----------------------------------------------------------
 fortran_dir <- file.path(legacy_root, "fortran")
+PKG_FLAGS <- "-fno-range-check"   # added before R's own FCFLAGS by R CMD SHLIB
+## Returns TRUE if the library was compiled now, FALSE if it already existed.
 build_lib <- function(name) {
   lib <- file.path(fortran_dir, paste0(name, .Platform$dynlib.ext))
-  if (file.exists(lib)) return(invisible(lib))
+  if (file.exists(lib)) return(FALSE)
   src <- file.path(fortran_dir, "src", paste0(name, ".f90"))
   message("Compiling ", src, " -> ", lib, " with R CMD SHLIB")
   old <- setwd(file.path(fortran_dir, "src"))
   on.exit(setwd(old), add = TRUE)
-  Sys.setenv(PKG_FFLAGS = "-fno-range-check", PKG_FCFLAGS = "-fno-range-check")
+  Sys.setenv(PKG_FFLAGS = PKG_FLAGS, PKG_FCFLAGS = PKG_FLAGS)
   q <- function(x) shQuote(x, type = if (.Platform$OS.type == "windows") "cmd" else "sh")
   status <- system2(file.path(R.home("bin"), "R"),
                     c("CMD", "SHLIB", "-o", q(lib), q(basename(src))))
@@ -71,10 +73,49 @@ build_lib <- function(name) {
     stop("Could not compile ", src, ". Compile it by hand, for example:\n  gfortran -shared -fPIC -fno-range-check -o ",
          lib, " ", src)
   }
-  invisible(lib)
+  TRUE
 }
-build_lib("run_geocarb")
-build_lib("run_geocarb_supp")
+
+## Provenance of the libraries, for legacy_meta.txt (finding F-22).
+## `R CMD <args>` as one string, or "unknown" if it fails (e.g. no Fortran compiler).
+r_cmd <- function(args, first_line = FALSE) {
+  out <- tryCatch(suppressWarnings(system2(file.path(R.home("bin"), "R"), c("CMD", args),
+                                           stdout = TRUE, stderr = FALSE)),
+                  error = function(e) character(0))
+  status <- attr(out, "status")
+  if (length(out) == 0 || (!is.null(status) && status != 0)) return("unknown")
+  trimws(if (first_line) out[1] else paste(out, collapse = " "))
+}
+## The compiler names GCC leaves in a library ("GCC: (GNU) 14.3.0"). They identify the
+## compiler of a library that this script did not build.
+compiler_idents <- function(lib) {
+  bytes <- readBin(lib, "raw", n = file.size(lib))
+  bytes[bytes == as.raw(0)] <- as.raw(10)
+  txt <- rawToChar(bytes)
+  found <- unique(regmatches(txt, gregexpr("GCC: [\\x20-\\x7e]+", txt, perl = TRUE, useBytes = TRUE))[[1]])
+  if (length(found)) paste(found, collapse = "; ") else "none found"
+}
+library_meta <- function(label, name, built) {
+  lib <- file.path(fortran_dir, paste0(name, .Platform$dynlib.ext))
+  c(paste0(label, " library: ", lib),
+    paste0(label, " library date: ", format(file.mtime(lib), "%Y-%m-%d %H:%M:%S %z")),
+    paste0(label, " library md5: ", unname(tools::md5sum(lib))),
+    paste0(label, " library compiler (read from the file): ", compiler_idents(lib)),
+    paste0(label, " library compiled by this run: ", if (built) "yes" else "no"))
+}
+built_main <- build_lib("run_geocarb")
+built_supp <- build_lib("run_geocarb_supp")
+fc <- r_cmd(c("config", "FC"))
+## The compiler and flags are those of R CMD SHLIB today. They describe a library only
+## if this run compiled it.
+fortran_meta <- c(library_meta("main", "run_geocarb", built_main),
+                  library_meta("supp", "run_geocarb_supp", built_supp),
+                  paste("R CMD SHLIB compiler:",
+                        if (fc %in% c("", "unknown")) "unknown" else r_cmd(c(strsplit(fc, " +")[[1]][1], "--version"), TRUE)),
+                  gsub(" +", " ", paste("R CMD SHLIB flags:", PKG_FLAGS, r_cmd(c("config", "FPICFLAGS")),
+                                        r_cmd(c("config", "FCFLAGS")), "(PKG_FCFLAGS, then R's FPICFLAGS and FCFLAGS)")),
+                  if (!(built_main && built_supp))
+                    "note: the R CMD SHLIB lines do not describe a library with 'compiled by this run: no'")
 
 ## ---- run the original precalibration code --------------------------------------
 setwd(file.path(legacy_root, "R"))
@@ -188,7 +229,7 @@ writeLines(c(paste("R:", R.version.string),
              paste("n_saved:", n_saved),
              paste("n_supp:", n_supp),
              paste("iteration_threshold:", iteration_threshold),
-             paste("main library:", file.path(fortran_dir, paste0("run_geocarb", .Platform$dynlib.ext))),
+             fortran_meta,
              paste("shims:", if (length(shims)) paste(shims, collapse = "; ") else "none"),
              paste("elapsed_seconds:", round(elapsed, 1))),
            file.path(out_dir, "legacy_meta.txt"))

@@ -158,7 +158,7 @@ A change that does need one becomes a `ModelOptions` field that:
 
 1. is named after its fix and is `false` by default: **`false` = legacy**
    (`float64_literals`, `corrected_newton_derivative`, `report_nan_target`,
-   `unified_vascular_blend`);
+   `unified_vascular_blend`, `stop_on_failure`);
 2. cites its finding (F-xx) in the `ModelOptions` docstring and in
    `docs/src/porting_notes.md`;
 3. is listed in `LEGACY_FIX_FLAGS` in `src/parameters/options.jl`. The test of
@@ -185,7 +185,7 @@ Through 1.x the following only grow, never shrink or change meaning:
 - result files. `load_result` reads every earlier `format_version` for as long as the
   package exists, so the layout only changes by raising `RESULT_FORMAT_VERSION` in
   `src/io/outputs.jl` and keeping a reader for the old layout. The `StepStatus` codes
-  stored in them (`Converged = 0` to `InvalidState = 5`) are never renumbered or reused.
+  stored in them (`Converged = 0` to `NotRun = 6`) are never renumbered or reused.
 
 `test/quality/test_api.jl` compares the public names, the struct fields and the TOML
 keys with the lists in `test/quality/api/`. If it fails, either undo the change or, for
@@ -202,6 +202,10 @@ When 2.0 is prepared, a `release-1.x` branch starts from the last 1.x tag. It ke
 legacy comparison as a required check and receives bug fixes as 1.x.y patch releases;
 anyone reproducing the published results uses 1.x. On `main`, 2.0 switches the defaults
 to the corrected behaviour and deletes the flags and the legacy code paths behind them.
+The defaults of three experiment settings change with them: `reject_failed_runs`,
+`time_sampler`, and `run_on_time_centers` in the Cretaceous experiment files. The 1.x
+contract does not cover these, but they keep their present defaults until 2.0 all the
+same. `docs/src/porting_notes.md` ("Defaults that change in version 2.0") lists them all.
 The legacy comparison then stops being a test of `main`; its place is taken by
 reference outputs of the last 1.x release, with every intended difference listed in
 `CHANGELOG.md`.

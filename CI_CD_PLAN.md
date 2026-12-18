@@ -163,7 +163,7 @@ CI and the hooks never pass them.
      fail here;
    - writes the report to the job summary and uploads the output as an artifact.
 3. **Permanent:** `test/regression` runs against `test/fixtures/fortran/original_*`,
-   produced by the unmodified R/Fortran with Rtools 4.5 / gfortran 14.3 on Windows.
+   produced by the unmodified R/Fortran on Windows (compilers: `test/fixtures/README.md`, "Provenance").
 
 **Retiring the live check later:** delete `Legacy.yml`, the `legacy` job in
 `Weekly.yml` and the `legacy-comparison` hook; remove **Legacy comparison** from the

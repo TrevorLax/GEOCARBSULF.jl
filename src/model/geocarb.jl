@@ -7,9 +7,10 @@ This is a line-by-line port of `fortran/src/run_geocarb.f90` (and, through
 [`ModelOptions`](@ref), of `run_geocarb_supp.f90`). The model never throws because of
 the parameter values: numerical failures are reported per step in `result.status`
 (see [`StepStatus`](@ref)) with the Fortran output conventions (`co2 = o2 = Inf` on
-failed steps). Invalid *inputs* (for example an age grid that does not run from 570 Ma
-to the present, or whose spacing is not `options.dt`) raise an `ArgumentError` before
-the run starts.
+failed steps). By default the run continues after a failed step, as the Fortran does;
+`ModelOptions(stop_on_failure = true)` ends it there (finding F-08). Invalid *inputs*
+(for example an age grid that does not run from 570 Ma to the present, or whose spacing
+is not `options.dt`) raise an `ArgumentError` before the run starts.
 
 # Examples
 
@@ -120,8 +121,29 @@ function run_geocarb!(
         end
         out.status[i] = status
         out.iterations[i] = iters
+
+        # The Fortran keeps integrating from whatever state a failed step left; with
+        # `stop_on_failure` the run ends here (finding F-08).
+        if o.stop_on_failure && status != Converged
+            _mark_not_run!(out, i + 1)
+            break
+        end
     end
     return out
+end
+
+# Flag steps `first:end` as not computed. `temp` is flagged too: no temperature exists
+# there, and `Inf` makes % outbound score the run 1. Every field is overwritten, because
+# `out` may hold an earlier run.
+function _mark_not_run!(out::GeocarbResult, first::Int)
+    for i in first:length(out.age)
+        out.co2[i] = Inf
+        out.o2[i] = Inf
+        out.temp[i] = Inf
+        out.status[i] = NotRun
+        out.iterations[i] = 0
+    end
+    return nothing
 end
 
 # Spacing compared with a relative tolerance, so that grids built by arithmetic (for

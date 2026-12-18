@@ -47,6 +47,7 @@ end
         "RCO2OutOfRange" => 3,
         "PresentDayCheckFailed" => 4,
         "InvalidState" => 5,
+        "NotRun" => 6,
     ]
 
     # every public name has a docstring; the StepStatus values are documented by StepStatus

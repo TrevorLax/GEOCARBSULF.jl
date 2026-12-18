@@ -13,7 +13,7 @@ depend on Julia type definitions.
 
 The file records its layout as `format_version` (currently 1). Later versions of the
 package will keep reading every earlier `format_version`. The `status` array stores
-each [`StepStatus`](@ref) as its integer code (0–5), which never changes meaning.
+each [`StepStatus`](@ref) as its integer code (0–6), which never changes meaning.
 """
 function save_result(path::AbstractString, res::PrecalibrationResult)
     mkpath(dirname(abspath(path)))

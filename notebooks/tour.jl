@@ -243,7 +243,9 @@ plot_runs(runs)
 # that step **and keeps integrating** from that invalid state. The Julia port keeps
 # this behaviour so that results match, and records why each step failed in
 # `r.status` (`Converged`, `NotConverged`, `NaNEncountered`, `RCO2OutOfRange`,
-# `PresentDayCheckFailed` or `InvalidState`).
+# `PresentDayCheckFailed` or `InvalidState`). With `ModelOptions(stop_on_failure = true)`
+# the run ends at its first failed step instead, and the later steps get the status
+# `NotRun`.
 #
 # > ℹ️ **Finding F-08: a failure marks one step, not the whole run.** Before the port,
 # > the original R/Fortran code was reviewed and each issue found was numbered (F-01,
