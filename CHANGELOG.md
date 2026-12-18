@@ -23,7 +23,8 @@ options compute exactly what they computed before.
   a temperature-only experiment; `reject_failed_runs` rejects those too (201 accepted).
 - **New `StepStatus` value `NotRun` (code 6)**, public but not exported, for the steps
   that `stop_on_failure` skips. `co2`, `o2` and `temp` are `Inf` there and `iterations`
-  is 0. `isfailure(NotRun)` is `true`. The default options never produce it.
+  is 0. `isfailure(NotRun)` is `true`. The default options never produce it. The notebook
+  tour's step-status figure has a colour for it, and now shows only the statuses that occur.
 - The stored configuration has a new `[model]` key, so a checkpoint directory written
   before this change is refused; finish such a run with the old version or start again.
 - **Defaults that change in 2.0.0 are decided:** all five fix flags and

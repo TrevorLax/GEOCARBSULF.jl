@@ -8,7 +8,7 @@
 
 using GEOCARBSULF
 using GEOCARBSULF:
-    datapath, Converged, NotConverged, NaNEncountered, RCO2OutOfRange, PresentDayCheckFailed, InvalidState
+    datapath, Converged, NotConverged, NaNEncountered, RCO2OutOfRange, PresentDayCheckFailed, InvalidState, NotRun
 using CairoMakie
 using InteractiveUtils  # versioninfo(); loaded by the REPL and IJulia, but not by Literate or scripts
 using Markdown
@@ -41,6 +41,7 @@ const PALETTE = (
     f64=MK.RGBf(0x62 / 255, 0x50 / 255, 0xd6 / 255),
     ok=MK.RGBf(0x1a / 255, 0x7f / 255, 0x37 / 255),
     gold=MK.RGBf(0xd4 / 255, 0xa0 / 255, 0x17 / 255),
+    skipped=MK.RGBf(0xb5 / 255, 0xb4 / 255, 0xb0 / 255),
     grid=MK.RGBf(0.88, 0.88, 0.87),
 )
 
@@ -840,13 +841,14 @@ const STATUS_COLORS = Dict(
     RCO2OutOfRange => PALETTE.f64,
     PresentDayCheckFailed => PALETTE.gold,
     InvalidState => PALETTE.legacy,
+    NotRun => PALETTE.skipped,
 )
 
-"Stacked bars: how many of `results` have each step status at each age."
+"Stacked bars: how many of `results` have each step status at each age. Statuses that never occur are left out."
 function plot_step_status(results; title::AbstractString="")
     age = first(results).age
     nt = length(age)
-    statuses = collect(instances(StepStatus))
+    statuses = [s for s in instances(StepStatus) if any(r -> s in r.status, results)]
     counts = [count(r -> r.status[j] == s, results) for j in 1:nt, s in statuses]
     x = repeat(-age, length(statuses))
     grp = repeat(1:length(statuses); inner=nt)
