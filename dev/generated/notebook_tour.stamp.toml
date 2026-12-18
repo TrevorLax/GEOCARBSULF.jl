@@ -1,20 +1,20 @@
 # Written by `notebooks/build.jl --docs-page`; checked by notebooks/tour_stamp.jl
 # (docs/make.jl and the pre-push hook tour-page-stamp). Do not edit by hand.
-commit = "b007019dce691c3625704196c523ade1f8715d60"
-generated = "2026-12-17"
+commit = "8974c1f602df2925a6a54996f22949a5813bbbb7"
+generated = "2026-12-18"
 julia = "1.13.5"
 package_version = "1.0.0"
 quick = false
-threads = 32
-uncommitted = [".github/ISSUE_TEMPLATE/config.yml", ".github/workflows/Docs.yml", ".github/workflows/Notebook.yml", ".github/workflows/PublishNotebook.yml", ".github/workflows/Release.yml", "AI_USAGE.md", "CHANGELOG.md", "CITATION.cff", "CI_CD_PLAN.md", "CONTRIBUTING.md", "JULIA_IMPROVEMENTS_AND_FRAMEWORKS.md", "JULIA_PORT_FINDINGS.md", "JULIA_REWRITE_PLAN.md", "Project.toml", "README.md", "benchmark/benchmarks.jl", "benchmark/timing/Project.toml", "benchmark/timing/collect.jl", "benchmark/timing/julia/bench_analysis.jl", "benchmark/timing/julia/bench_constraints.jl", "benchmark/timing/julia/bench_engine.jl", "benchmark/timing/julia/bench_io.jl", "benchmark/timing/julia/bench_model.jl", "benchmark/timing/julia/bench_sampling.jl", "benchmark/timing/julia/pipeline_x1.jl", "benchmark/timing/julia/prepare_ensemble.jl", "benchmark/timing/julia/startup_probe.jl", "benchmark/timing/lib/analysis_julia.jl", "benchmark/timing/run_timing.jl", "docs/Project.toml", "docs/make.jl", "docs/src/api.md", "docs/src/api/analysis.md", "docs/src/api/constraints.md", "docs/src/api/data.md", "docs/src/api/internals.md", "docs/src/api/model.md", "docs/src/api/parameters.md", "docs/src/api/sampling.md", "docs/src/experiments.md", "docs/src/index.md", "docs/src/model.md", "docs/src/parameters.md", "docs/src/performance.md", "docs/src/porting_notes.md", "ext/GeocarbMakieExt.jl", "notebooks/GeocarbPrecalibration_tour.ipynb", "notebooks/Project.toml", "notebooks/build.jl", "notebooks/setup.jl", "notebooks/test_notebook.jl", "notebooks/tour.jl", "notebooks/tour_helpers.jl", "paper/paper.md", "reproduce/Project.toml", "reproduce/README.md", "scripts/analysis_cretaceous.jl", "scripts/analysis_main.jl", "scripts/analysis_supplemental.jl", "scripts/run_experiment.jl", "src/GeocarbPrecalibration.jl", "src/io/outputs.jl", "src/model/geocarb.jl", "src/model/result.jl", "src/parameters/constant_params.jl", "src/parameters/options.jl", "src/parameters/time_forcings.jl", "src/plotting.jl", "src/timing.jl", "test/fixtures/generate_fortran_fixtures.jl", "test/jet.jl", "test/legacy_comparison/compare.jl", "test/legacy_comparison/fortran_ffi.jl", "test/legacy_comparison/plot_comparison.jl", "test/legacy_comparison/run_comparison.jl", "test/model/test_types.jl", "test/quality/api/exported.txt", "test/quality/test_aqua.jl", "test/runtests.jl", "test/testutils.jl"]
+threads = 24
+uncommitted = []
 
 [package_inputs]
-files = 144
-sha256 = "29e6bb7e8ab7f24ab2ee80cda4dce2b25936ae6d761272599b00d56ef4476d30"
+files = 145
+sha256 = "257156ceaf68fb852063faddb0f95368afe60a205fde851202b8d7ad6cc34c0f"
 
 [[page_sources]]
 path = "notebooks/tour.jl"
-sha256 = "8373df261343bb5ab891902534da2b1352f53b9d01bc91cd4cb96f024daa9d60"
+sha256 = "9ffb3e544ba4513833b4b3492aff2ac0a5ba8a2f7093bb0fa1d85a6b9ea1075c"
 [[page_sources]]
 path = "notebooks/tour_helpers.jl"
-sha256 = "08bb537725835bc1822b8074c5c0fbc422d7c81ba67c8a73410eafbace624cef"
+sha256 = "8535057d81b3de7292cb89a1b4255c376e83b871f08613335dca37aaeb16ac25"
