@@ -103,7 +103,7 @@ they reproduce; they are notes for maintainers and do not appear in the document
 
 | | decision | implementation |
 |:--|:--|:--|
-| D1 | keep known quirks for parity; fixes are opt-in (every flag `false` = legacy; see `CONTRIBUTING.md`, "Versioning") | `float64_literals = false` (F-05, the 1.x default); `corrected_newton_derivative = false` (F-01, inherited from upstream GEOCARBSULF; `true` becomes the default in 2.0.0); per-step failure semantics (F-08); /31 and 381 blend weights (F-10) |
+| D1 | keep known quirks for parity; fixes are opt-in (every flag `false` = legacy; see `CONTRIBUTING.md`, "Versioning") | `float64_literals = false` (F-05, the 1.x default); `corrected_newton_derivative = false` (F-01, inherited from upstream GEOCARBSULF; `true` departs from it); `stop_on_failure = false` (F-08, the run continues after a failed step); `unified_vascular_blend = false` (F-10, /31 and 381 blend weights); `report_nan_target = false` (F-33). `true` becomes the default of all five in 2.0.0 (see below) |
 | D2 | Cretaceous stage 1 runs on the time-array centres | `run_on_time_centers = true` in `experiments/cretaceous/*.toml` (F-02) |
 | D3 | Cretaceous step at 90 Ma | `cretaceous_age = 90.0` (F-03); selected by age, not index |
 | D4 | temperature-only experiments may accept failed runs | `reject_failed_runs = false` by default (F-04) |
@@ -163,6 +163,24 @@ they reproduce; they are notes for maintainers and do not appear in the document
 | F-29 | the two Cretaceous stages share a seed | both stages use seed 3702 and the same sampling settings (`experiments/cretaceous/*.toml`), so stage 2 evaluates the same constant draws as stage 1 |
 | seed pairing | control and supplemental experiments share a seed | the supplemental experiments use 18510, the seed of the control (main `ct_out50`, `1234 × 15`), and the same sampling settings, so each chunk draws the same constants and forcing series and the comparison is paired; checked in `test/workflow/test_config.jl` |
 | F-32 | `f_var_red` was meant to bring the sampled variances in line with the reduced-variance experiments of Royer et al. (2014) | see the known issue below; the code still reproduces R |
+
+## Defaults that change in version 2.0 (decided 2026-12-18)
+
+Version 1.x keeps the legacy defaults. In 2.0.0 each of these defaults changes to the
+corrected behaviour, with a measured impact note in `CHANGELOG.md`:
+
+| setting | 1.x | 2.0 | finding |
+|:--|:--|:--|:--|
+| `ModelOptions(corrected_newton_derivative)` | `false` | `true` | F-01 |
+| `ModelOptions(float64_literals)` | `false` | `true` | F-05 |
+| `ModelOptions(stop_on_failure)` | `false` | `true` | F-08 |
+| `ModelOptions(unified_vascular_blend)` | `false` | `true` | F-10 |
+| `ModelOptions(report_nan_target)` | `false` | `true` | F-33 |
+| `reject_failed_runs` | `false` | `true` | F-04 |
+| `run_on_time_centers` in `experiments/cretaceous/*.toml` | `true` | `false` | F-02 |
+| `time_sampler` | `"inverse_wishart"` | `"multivariate_t"` | same distribution, O(p) instead of O(p³) |
+
+The forcing prior (F-32) is not decided; see the next section.
 
 ## Known issue: `f_var_red` does not change the sampled variances (F-32)
 

@@ -10,11 +10,14 @@ Outcome of one model time step.
 - `PresentDayCheckFailed`: the present-day O2/CO2 check at t = 0 failed.
 - `InvalidState`: RCO2 is NaN although the Fortran raised no failure flag. Outputs are
   then NaN rather than Inf, exactly as in the Fortran.
+- `NotRun`: the step was not computed, because an earlier step failed and
+  `ModelOptions(stop_on_failure = true)` ended the run there (finding F-08). `co2`, `o2`
+  and `temp` are all `+Inf`. Never occurs with the default options.
 
 For the first four failure codes, `co2` and `o2` are `+Inf` at that step and `temp` is
 left as computed (the Fortran convention, finding F-08).
 
-The integer codes (`Converged = 0` to `InvalidState = 5`, `Integer(s)`) are stored in
+The integer codes (`Converged = 0` to `NotRun = 6`, `Integer(s)`) are stored in
 result files (the `status` array of [`save_result`](@ref)) and are part of the public
 API: they are never renumbered or reused. A new status would get the next free code.
 
@@ -28,6 +31,7 @@ API: they are never renumbered or reused. A new status would get the next free c
     RCO2OutOfRange = 3
     PresentDayCheckFailed = 4
     InvalidState = 5
+    NotRun = 6
 end
 
 """
@@ -40,7 +44,7 @@ Output of [`run_geocarb`](@ref) on an age grid of `n` steps.
 | `age` | Myr ago | the age grid |
 | `co2` | ppmv | atmospheric CO2, `250·RCO2`; `+Inf` on failed steps |
 | `o2` | % | atmospheric O2, `100·O2/(O2+143)`; `+Inf` on failed steps |
-| `temp` | °C | `GCM·ln(RCO2) − Ws·t/570`, the temperature change relative to the present from CO2 *including* the solar-luminosity term `−Ws·t/570` (the fainter Sun of the past cools it); see [`surface_temperature`](@ref) |
+| `temp` | °C | `GCM·ln(RCO2) − Ws·t/570` (`+Inf` on `NotRun` steps), the temperature change relative to the present from CO2 *including* the solar-luminosity term `−Ws·t/570` (the fainter Sun of the past cools it); see [`surface_temperature`](@ref) |
 | `status` | | one [`StepStatus`](@ref) per step |
 | `iterations` | | CO2-solver iterations used at each step |
 """
@@ -80,10 +84,11 @@ succeeded(r::GeocarbResult) = all(==(Converged), r.status)
 """
     isfailure(s::StepStatus) -> Bool
 
-`true` for the statuses that make the Fortran write `+Inf` into `co2` and `o2`.
+`true` for the statuses with `+Inf` in `co2` and `o2`: the failures for which the Fortran
+writes it, and `NotRun`.
 Internal: used by the tests to check the output conventions.
 """
-isfailure(s::StepStatus) = s in (NotConverged, NaNEncountered, RCO2OutOfRange, PresentDayCheckFailed)
+isfailure(s::StepStatus) = s in (NotConverged, NaNEncountered, RCO2OutOfRange, PresentDayCheckFailed, NotRun)
 
 """
     surface_temperature(r::GeocarbResult; T0 = 15.0, geog = nothing, remove_solar = nothing) -> Vector

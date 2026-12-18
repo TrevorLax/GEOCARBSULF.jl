@@ -7,6 +7,32 @@ decisions D1–D4 in `docs/src/porting_notes.md`). Version 1.x promises that the
 with its default options reproduces the legacy code: it passes the legacy comparison
 within `test/tolerances.toml` (see "Versioning" in `CONTRIBUTING.md`).
 
+### `stop_on_failure`, and the defaults that change in 2.0.0
+
+Drafted with an AI coding assistant (Claude Code, Claude Opus 5.5; see `AI_USAGE.md`).
+No change to any default, tolerance, fixture or file under `legacy/`: the default
+options compute exactly what they computed before.
+
+- **New fix flag `ModelOptions(stop_on_failure)`** (finding F-08), `false` by default.
+  The Fortran keeps integrating after a failed step, from whatever state that step left.
+  With `true` the run ends at its first failed step: that step and those before it are
+  unchanged, and the later steps are not computed. In 20 000 prior draws it leaves the
+  accepted samples of CO2-constrained experiments unchanged, because a failed step already
+  scores such a run 1. In a temperature-only experiment at 50 % outbound it accepts 647
+  runs instead of 3625. A run whose only failed step is the last one (0 Ma) can still pass
+  a temperature-only experiment; `reject_failed_runs` rejects those too (201 accepted).
+- **New `StepStatus` value `NotRun` (code 6)**, public but not exported, for the steps
+  that `stop_on_failure` skips. `co2`, `o2` and `temp` are `Inf` there and `iterations`
+  is 0. `isfailure(NotRun)` is `true`. The default options never produce it.
+- The stored configuration has a new `[model]` key, so a checkpoint directory written
+  before this change is refused; finish such a run with the old version or start again.
+- **Defaults that change in 2.0.0 are decided:** all five fix flags and
+  `reject_failed_runs` become `true`, `run_on_time_centers` becomes `false` in the
+  Cretaceous experiments, and `time_sampler` becomes `multivariate_t`. They keep their
+  present values through 1.x. Listed in `docs/src/porting_notes.md`; `CONTRIBUTING.md`
+  now says that the experiment settings wait for 2.0 as well. The forcing prior (F-32) is
+  not decided.
+
 ### Port author named in the package metadata
 
 Drafted with an AI coding assistant (Claude Code, Claude Opus 5.5; see `AI_USAGE.md`).

@@ -73,6 +73,22 @@
     @test n_accepted(rf) == 1
     @test all(==(UInt8(Converged)), rf.status)
 
+    @testset "stop_on_failure in the engine (F-08)" begin
+        draw(; kw...) = run_precalibration(with_overrides(cfg; n_sample=400, n_per_chunk=200, kw...); verbose=false)
+        stop = ModelOptions(; stop_on_failure=true)
+        # CO2: a failed step already scores 1, so the same samples are accepted
+        a = draw(; constraint=:co2, threshold=0.99)
+        b = draw(; constraint=:co2, threshold=0.99, model=stop)
+        @test n_accepted(a) > 0 && a.constants == b.constants && isequal(a.co2, b.co2)
+        # temperature only: runs that failed before the present day are no longer accepted
+        c = draw(; constraint=:temp, threshold=0.99)
+        d = draw(; constraint=:temp, threshold=0.99, model=stop)
+        early = [any(!=(UInt8(Converged)), view(c.status, 1:57, j)) for j in 1:n_accepted(c)]
+        @test any(early) && d.constants == c.constants[.!early, :]
+        @test !any(==(UInt8(NotRun)), d.status)
+        @test d.provenance["legacy_compatible"] == "false"
+    end
+
     @testset "acceptance rules on known runs" begin
         p0, f0 = default_inputs()
         r0 = run_geocarb(p0, f0)                 # prior means: every step valid

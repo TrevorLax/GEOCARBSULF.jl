@@ -104,7 +104,7 @@ public IntervalList, model_options_from_dict, options_dict
 export parameter_vector, update_params, parameter_description, parameter_units
 # --- model ----------------------------------------------------------------------
 export StepStatus, GeocarbResult, run_geocarb, run_geocarb!, succeeded, surface_temperature
-public Converged, NotConverged, NaNEncountered, RCO2OutOfRange, PresentDayCheckFailed, InvalidState, isfailure
+public Converged, NotConverged, NaNEncountered, RCO2OutOfRange, PresentDayCheckFailed, InvalidState, NotRun, isfailure
 # --- inputs ---------------------------------------------------------------------
 public datapath
 export read_csv_table,

@@ -17,4 +17,5 @@ present_day_o2_percent
 present_day_rco2
 rco2_bounds
 report_nan_target
+stop_on_failure
 unified_vascular_blend

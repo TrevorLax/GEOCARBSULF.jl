@@ -12,7 +12,7 @@ using Test
 using GEOCARBSULF
 # public names that are not exported (see src/GEOCARBSULF.jl)
 using GEOCARBSULF: datapath, accepts, Windows, isfailure
-using GEOCARBSULF: Converged, NotConverged, NaNEncountered, RCO2OutOfRange, PresentDayCheckFailed, InvalidState
+using GEOCARBSULF: Converged, NotConverged, NaNEncountered, RCO2OutOfRange, PresentDayCheckFailed, InvalidState, NotRun
 using ForwardDiff
 using HypothesisTests
 using Aqua

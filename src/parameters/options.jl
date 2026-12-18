@@ -38,9 +38,10 @@ copy of it.
 | `present_day_o2_percent` | `(19.0, 23.0)` | present-day O2 (%) check |
 | `present_day_rco2` | `(0.8, 1.2)` | present-day RCO2 check |
 | `corrected_newton_derivative` | `false` | use the exact derivative of the non-vascular expression in the CO2 solver: in the pre-380 Ma regime and in the non-vascular part of the 380–350 Ma blend (finding F-01); `false` reproduces the Fortran and the upstream GEOCARBSULF code, from which the inexact derivative is inherited. `true` will become the default in version 2.0.0. |
-| `report_nan_target` | `false` | report a step whose mass-balance target (`fwsi_no_climate`) is NaN as `NaNEncountered`. The Fortran reports such a step as `NotConverged` when the iteration limit comes before the shrinking RCO2 produces a NaN itself. Only the status changes; the iteration and all outputs are identical. `false` reproduces the Fortran (finding F-33) |
-| `unified_vascular_blend` | `false` | blend the non-vascular and vascular CO2-solver expressions over the same 380–350 Ma interval as `fE` and `fBB` (30 Myr). `false` reproduces the Fortran, whose solver blends over 381–350 Ma (31 Myr), so at 380 Ma the solver is 1/31 vascular while `fBB` is purely non-vascular (finding F-10) |
-| `float64_literals` | `false` | use the Float64 values of the Fortran's decimal literals (`0.01, 0.9, 0.2, 0.7, 0.6, 0.8, 1.2` and `log(2.0)`). `false` rounds them to single precision, as gfortran does (finding F-05): this is what the published results were computed with, and it reproduces the compiled code to rounding error. Only options left at their Fortran default values are rounded; a value you set (for example `convergence_tol = 1e-6`) is used exactly as given, whatever this flag says. `true` is cleaner arithmetic, but it changes individual runs: in 1000 prior draws, 101 time steps (summed over all runs) switch between valid and failed and CO2 moves by up to 14 % (see `docs/src/porting_notes.md`). |
+| `report_nan_target` | `false` | report a step whose mass-balance target (`fwsi_no_climate`) is NaN as `NaNEncountered`. The Fortran reports such a step as `NotConverged` when the iteration limit comes before the shrinking RCO2 produces a NaN itself. Only the status changes; the iteration and all outputs are identical. `false` reproduces the Fortran (finding F-33). `true` will become the default in version 2.0.0. |
+| `unified_vascular_blend` | `false` | blend the non-vascular and vascular CO2-solver expressions over the same 380–350 Ma interval as `fE` and `fBB` (30 Myr). `false` reproduces the Fortran, whose solver blends over 381–350 Ma (31 Myr), so at 380 Ma the solver is 1/31 vascular while `fBB` is purely non-vascular (finding F-10). `true` will become the default in version 2.0.0. |
+| `float64_literals` | `false` | use the Float64 values of the Fortran's decimal literals (`0.01, 0.9, 0.2, 0.7, 0.6, 0.8, 1.2` and `log(2.0)`). `false` rounds them to single precision, as gfortran does (finding F-05): this is what the published results were computed with, and it reproduces the compiled code to rounding error. Only options left at their Fortran default values are rounded; a value you set (for example `convergence_tol = 1e-6`) is used exactly as given, whatever this flag says. `true` is cleaner arithmetic, but it changes individual runs: in 1000 prior draws, 101 time steps (summed over all runs) switch between valid and failed and CO2 moves by up to 14 % (see `docs/src/porting_notes.md`). `true` will become the default in version 2.0.0. |
+| `stop_on_failure` | `false` | end the run at its first step whose status is not `Converged`. That step and those before it are exactly those of a run with `false`; later steps are not computed and get the status `NotRun`, `co2 = o2 = temp = Inf` and 0 iterations. `false` reproduces the Fortran, which keeps integrating from whatever state the failed step left (finding F-08). `true` will become the default in version 2.0.0. |
 
 The supplemental experiment of the R code `supp_experiment_parameters = c(beg, end, gym_fac, dT2X_fac)`
 corresponds to `ModelOptions(gym_angio_transition = (beg, end), gym_factor = gym_fac, dT2X_ramp = dT2X_fac >= 0)`.
@@ -75,6 +76,7 @@ struct ModelOptions
     float64_literals::Bool
     report_nan_target::Bool
     unified_vascular_blend::Bool
+    stop_on_failure::Bool
 end
 
 function _pair(x)
@@ -101,6 +103,7 @@ function ModelOptions(;
     float64_literals::Bool=false,
     report_nan_target::Bool=false,
     unified_vascular_blend::Bool=false,
+    stop_on_failure::Bool=false,
 )
     o = ModelOptions(
         Float64(dt),
@@ -120,6 +123,7 @@ function ModelOptions(;
         float64_literals,
         report_nan_target,
         unified_vascular_blend,
+        stop_on_failure,
     )
     validate_options(o)
     return o
@@ -195,7 +199,9 @@ const FORTRAN_FIXED_OPTIONS = (
     :present_day_rco2,
 )
 # Fixes of legacy quirks, each named after its fix: legacy only when `false`.
-const LEGACY_FIX_FLAGS = (:corrected_newton_derivative, :float64_literals, :report_nan_target, :unified_vascular_blend)
+const LEGACY_FIX_FLAGS = (
+    :corrected_newton_derivative, :float64_literals, :report_nan_target, :unified_vascular_blend, :stop_on_failure
+)
 
 """
     is_legacy(o::ModelOptions) -> Bool
@@ -211,7 +217,7 @@ The fields of [`ModelOptions`](@ref) fall into three groups:
 |:--|:--|:--|
 | inputs of the legacy code | `iteration_threshold`, `gym_angio_transition`, `gym_factor`, `dT2X_ramp` | always: the Fortran takes them as arguments |
 | values hard-coded in the Fortran | `dt`, `glacial_intervals`, `dT2X_ramp_interval`, `convergence_tol`, `newton_damping`, `newton_shrink`, `rco2_bounds`, `present_day_o2_percent`, `present_day_rco2` | at their default values (`glacial_intervals` in any order) |
-| fixes of legacy quirks | `corrected_newton_derivative` (F-01), `float64_literals` (F-05), `report_nan_target` (F-33), `unified_vascular_blend` (F-10) | `false` |
+| fixes of legacy quirks | `corrected_newton_derivative` (F-01), `float64_literals` (F-05), `report_nan_target` (F-33), `unified_vascular_blend` (F-10), `stop_on_failure` (F-08) | `false` |
 
 Every precalibration result records `is_legacy(cfg.model)` as `"legacy_compatible"` in
 its provenance; a merged result records `"true"` only if every part is legacy compatible. The check covers the model only: the precalibration workflow (samplers,

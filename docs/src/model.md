@@ -38,6 +38,14 @@ The model never throws because of parameter values. Each step gets a
 `Inf` on failed steps. `temp` is not, which is why temperature-only experiments can
 accept failed runs in the R code (finding F-04; see `reject_failed_runs`).
 
+By default the run also continues after a failed step, from whatever state that step
+left, as the Fortran does (finding F-08). `ModelOptions(stop_on_failure = true)` ends it
+there instead: the steps that were not computed get the status `NotRun`, with `co2`, `o2`
+and `temp` all `Inf`. % outbound then scores the run 1 for either variable, so it is
+rejected. The exception is a run whose only failed step is the last one (0 Ma): no step
+is left to skip, its temperature stays finite, and only `reject_failed_runs` rejects it
+in a temperature-only experiment.
+
 ## Options and supplemental experiments
 
 [`ModelOptions`](@ref) replaces the second Fortran subroutine `run_geocarb_supp.f90`.
@@ -58,8 +66,9 @@ julia> succeeded(r), round(r.co2[end]; digits = 1)
 (true, 243.6)
 ```
 
-Four options switch on fixes of known quirks of the legacy code. Each is named after
-its fix and is `false` by default, which reproduces the legacy code; see
+Five options switch on fixes of known quirks of the legacy code. Each is named after
+its fix and is `false` by default, which reproduces the legacy code. `true` will become
+the default of all five in version 2.0.0; see
 `CONTRIBUTING.md` ("Versioning") for the rules, and [`is_legacy`](@ref) to check a set
 of options:
 
@@ -74,11 +83,13 @@ of options:
 - `corrected_newton_derivative`: the exact Newton derivative of the non-vascular
   expression (finding F-01). The inexact derivative is inherited from the upstream
   GEOCARBSULF code, so `false` reproduces the published model and `true` departs from
-  it. `true` will become the default in version 2.0.0.
+  it.
 - `report_nan_target`: report a NaN mass-balance target as `NaNEncountered` rather than
   `NotConverged` (finding F-33; only the status changes).
 - `unified_vascular_blend`: blend the CO2-solver expressions over 380–350 Ma like `fE`
   and `fBB` (finding F-10).
+- `stop_on_failure`: end the run at its first failed step (finding F-08; see *Failure
+  handling* above).
 
 ## References
 

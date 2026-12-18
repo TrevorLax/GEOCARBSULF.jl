@@ -39,6 +39,41 @@
         @test nconv > 0
     end
 
+    @testset "stop_on_failure (F-08)" begin
+        stop = ModelOptions(; stop_on_failure=true)
+        out = GeocarbResult{Float64}(f.age)                     # reused, as in the sampling loop
+        ok_prefix = ok_rest = ok_clean = ok_default = true
+        nstopped = 0
+        for (pp, ff) in random_inputs(300)
+            a = run_geocarb(pp, ff)
+            b = run_geocarb!(out, pp, ff; options=stop)
+            ok_default &= !any(==(NotRun), a.status)
+            i = something(findfirst(!=(Converged), a.status), 0)
+            m = i == 0 ? 58 : i                                  # steps computed by both
+            for q in (:co2, :o2, :temp, :status, :iterations)
+                ok_prefix &= isequal(getfield(a, q)[1:m], getfield(b, q)[1:m])
+            end
+            ok_clean &= succeeded(a) == succeeded(b)
+            rest = (m + 1):58
+            ok_rest &= all(==(NotRun), b.status[rest]) && all(==(0), b.iterations[rest])
+            ok_rest &= all(q -> all(==(Inf), getfield(b, q)[rest]), (:co2, :o2, :temp))
+            nstopped += !isempty(rest)
+        end
+        @test ok_default          # the default never stops
+        @test ok_prefix           # identical up to and including the first failed step
+        @test ok_rest             # then every field is flagged, also in a reused output
+        @test ok_clean
+        @test nstopped > 0
+        @test G.isfailure(NotRun)
+
+        # a run that fails only at the present day has nothing left to skip
+        pd = (; present_day_rco2=(5.0, 6.0))
+        a = run_geocarb(p, f; options=ModelOptions(; pd...))
+        b = run_geocarb(p, f; options=ModelOptions(; pd..., stop_on_failure=true))
+        @test a.status[end] == b.status[end] == PresentDayCheckFailed
+        @test isequal(a.temp, b.temp) && isequal(a.co2, b.co2) && isfinite(b.temp[end])
+    end
+
     @testset "supplemental options" begin
         ctrl = ModelOptions(; gym_angio_transition=(130.0, 80.0), gym_factor=1.0, dT2X_ramp=false)
         for (pp, ff) in random_inputs(50; seed=99)
@@ -74,6 +109,11 @@
         measure(out, p, f) = @allocated run_geocarb!(out, p, f)
         measure(out, p, f)
         @test measure(out, p, f) == 0
+        # stopping at the first step must not allocate either
+        early = ModelOptions(; stop_on_failure=true, rco2_bounds=(0.6, 0.7))
+        measure_stop(out, p, f, o) = @allocated run_geocarb!(out, p, f; options=o)
+        measure_stop(out, p, f, early)
+        @test out.status[end] == NotRun && measure_stop(out, p, f, early) == 0
     end
 
     @testset "generic number types" begin
