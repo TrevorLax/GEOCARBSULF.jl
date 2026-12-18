@@ -59,7 +59,7 @@ integration runs all of them on every push and pull request:
    `rtol = 1e-8`, or `1e-4` after a run's first failed step. The positions of failed
    steps must be identical, and % outbound must be equal.
 2. **Golden-master fixtures** from the compiled Fortran (`test/regression/`), checked
-   on Linux, macOS and Windows.
+   on Linux and Windows.
 3. **Unit, statistical, workflow and quality tests** (Aqua.jl), and **doctests** of
    every documented example.
 4. **Human review.** TODO (authors): describe your review process, for example

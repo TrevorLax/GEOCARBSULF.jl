@@ -115,7 +115,7 @@ julia --project=. test/legacy_comparison/run_comparison.jl       # vs the origin
 ```
 
 Continuous integration (GitHub Actions, `.github/workflows/`) runs the test suite on
-Linux, macOS and Windows and the live comparison with the original R/Fortran code on
+Linux and Windows, and the live comparison with the original R/Fortran code on
 every push and pull request. It also builds the documentation with its doctests. See
 [Testing](docs/src/testing.md#continuous-integration).
 

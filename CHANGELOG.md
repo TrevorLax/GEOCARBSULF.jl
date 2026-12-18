@@ -7,6 +7,20 @@ decisions D1–D4 in `docs/src/porting_notes.md`). Version 1.x promises that the
 with its default options reproduces the legacy code: it passes the legacy comparison
 within `test/tolerances.toml` (see "Versioning" in `CONTRIBUTING.md`).
 
+### CI no longer runs on macOS
+
+Drafted with an AI coding assistant (Claude Code, Claude Opus 5.5; see `AI_USAGE.md`).
+No change to the model, any default, tolerance, fixture or file under `legacy/`.
+
+- `CI.yml` tests on Linux and Windows only; the two `macos-latest` jobs (Julia 1.13 and
+  1) are gone from pushes, pull requests and tags. GitHub's macOS arm64 runners are
+  short of capacity: a job that was never given a runner is cancelled, which failed
+  *CI result* although every test that ran had passed. The check names are unchanged.
+- The package is therefore no longer tested on macOS, and the golden-master fixtures
+  are no longer checked there. The README, testing page, `CI_CD_PLAN.md`, `AI_USAGE.md`
+  and the paper now say Linux and Windows. The notebook tour still mentions macOS until
+  its executed page is next regenerated.
+
 ### Port author named in the package metadata
 
 Drafted with an AI coding assistant (Claude Code, Claude Opus 5.5; see `AI_USAGE.md`).
