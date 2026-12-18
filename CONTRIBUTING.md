@@ -25,12 +25,12 @@ Ask usage questions in GitHub Discussions, or open an issue. The documentation
    hooks.
 4. Build the documentation (`julia --project=docs docs/make.jl`). This also runs every
    `jldoctest`. After an intended change of output, regenerate the expected output
-   with `doctest(GeocarbPrecalibration; fix = true)` (see the header of `docs/make.jl`)
+   with `doctest(GEOCARBSULF; fix = true)` (see the header of `docs/make.jl`)
    and review the diff. If you changed `notebooks/tour.jl` or
    `notebooks/tour_helpers.jl`, first regenerate the "Notebook tour" page with
    `julia --project=notebooks -t auto notebooks/build.jl --docs-page` (15-30 minutes;
    level C needs R and a Fortran compiler) and commit `docs/src/generated/` and
-   `notebooks/GeocarbPrecalibration_tour.ipynb`; otherwise the build fails.
+   `notebooks/GEOCARBSULF_tour.ipynb`; otherwise the build fails.
 5. Open the pull request and fill in the template, including exactly one of the two AI
    boxes. CI must be green. The required checks are "CI result", "Legacy comparison",
    "Documentation", "Formatting", "Metadata", "Changelog and AI usage" and "Lint".
@@ -174,7 +174,7 @@ reproduces the legacy code, and every precalibration result records it as
 ### What is frozen in 1.x
 
 The public API is every exported name plus the names declared `public` in
-`src/GeocarbPrecalibration.jl` (Julia's `public` keyword); the documentation lists only
+`src/GEOCARBSULF.jl` (Julia's `public` keyword); the documentation lists only
 these, and everything else is on the "Internals" page and may change in any release.
 Through 1.x the following only grow, never shrink or change meaning:
 

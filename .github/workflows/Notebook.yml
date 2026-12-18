@@ -1,6 +1,6 @@
 # The notebook tour (notebooks/tour.jl) run from top to bottom in quick mode, on Julia
 # 1.13 (the [compat] floor) and on the newest release, with notebooks/test_notebook.jl.
-# It also fails if the committed notebooks/GeocarbPrecalibration_tour.ipynb no longer
+# It also fails if the committed notebooks/GEOCARBSULF_tour.ipynb no longer
 # matches tour.jl. Levels B and C of the notebook are skipped here (no stored R exports,
 # no R). Not a required check.
 name: Notebook

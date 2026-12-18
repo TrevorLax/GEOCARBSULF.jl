@@ -5,9 +5,9 @@
 include(joinpath(@__DIR__, "..", "lib", "common.jl"))
 job = read_job(ARGS[1])
 w = RawWriter(job)
-using GeocarbPrecalibration
-using GeocarbPrecalibration: datapath, accepts, Converged, NotConverged
-const GP = GeocarbPrecalibration
+using GEOCARBSULF
+using GEOCARBSULF: datapath, accepts, Converged, NotConverged
+const GP = GEOCARBSULF
 include_legacy_helpers()
 
 exports = jstr(job, "exports_dir")

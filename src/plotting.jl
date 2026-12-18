@@ -1,7 +1,7 @@
 # Plotting functions. They are implemented in the package extension
 # `ext/GeocarbMakieExt.jl`, which loads automatically when a Makie backend is loaded:
 #
-#     using GeocarbPrecalibration, CairoMakie
+#     using GEOCARBSULF, CairoMakie
 #
 # Without a backend these functions have no methods, and calling them gives a
 # MethodError that points here.

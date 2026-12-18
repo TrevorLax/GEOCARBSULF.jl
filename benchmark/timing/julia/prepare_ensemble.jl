@@ -8,7 +8,7 @@
 #
 # Writes result.jld2 plus raw little-endian Float64 files and names for r/prepare_ensemble.R.
 
-using GeocarbPrecalibration
+using GEOCARBSULF
 out, n, thr, seed = ARGS[1], parse(Int, ARGS[2]), parse(Float64, ARGS[3]), parse(Int, ARGS[4])
 mkpath(out)
 cfg = ExperimentConfig(;

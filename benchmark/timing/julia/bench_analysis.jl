@@ -6,7 +6,7 @@
 include(joinpath(@__DIR__, "..", "lib", "common.jl"))
 job = read_job(ARGS[1])
 w = RawWriter(job)
-t_pkg = @elapsed using GeocarbPrecalibration
+t_pkg = @elapsed using GEOCARBSULF
 include(joinpath(@__DIR__, "..", "lib", "analysis_julia.jl"))
 
 ens = jstr(job, "ensemble_jld2")

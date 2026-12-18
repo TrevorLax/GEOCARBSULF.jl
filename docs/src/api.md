@@ -1,11 +1,11 @@
 # API
 
 These pages document the **public API**: every exported name, and the names declared
-`public` in `src/GeocarbPrecalibration.jl`. Public names that are not exported, such as
+`public` in `src/GEOCARBSULF.jl`. Public names that are not exported, such as
 `datapath`, `accepts`, `Windows` and the [`StepStatus`](@ref) values (`Converged`, …),
 are generic words that could clash with other packages: write them qualified
-(`GeocarbPrecalibration.datapath`) or import them by name
-(`using GeocarbPrecalibration: datapath`). The public API follows semantic versioning
+(`GEOCARBSULF.datapath`) or import them by name
+(`using GEOCARBSULF: datapath`). The public API follows semantic versioning
 and, through 1.x, its default options reproduce the legacy code (see "Versioning" in
 `CONTRIBUTING.md`). Everything else is on the [Internals](api/internals.md) page and can
 change in any release.
@@ -31,8 +31,8 @@ change in any release.
 ## The package
 
 ```@autodocs
-Modules = [GeocarbPrecalibration]
+Modules = [GEOCARBSULF]
 Private = false
-Pages = ["src/GeocarbPrecalibration.jl"]
+Pages = ["src/GEOCARBSULF.jl"]
 Order = [:module, :constant, :type, :function]
 ```

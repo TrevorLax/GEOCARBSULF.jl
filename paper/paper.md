@@ -1,5 +1,5 @@
 ---
-title: 'GeocarbPrecalibration.jl: a tested, reproducible Julia implementation of the GEOCARBSULFvolc carbon-cycle model and its precalibration'
+title: 'GEOCARBSULF.jl: a tested, reproducible Julia implementation of the GEOCARBSULFvolc carbon-cycle model and its precalibration'
 tags:
   - Julia
   - carbon cycle
@@ -8,7 +8,7 @@ tags:
   - climate sensitivity
   - uncertainty quantification
 authors:
-  - name: TODO Port Author
+  - name: Trevor Lax
     orcid: 0000-0000-0000-0000 # TODO
     corresponding: true
     affiliation: 1
@@ -38,7 +38,7 @@ temperature over the Phanerozoic (the last 570 million years) from the balance o
 carbon and sulfur fluxes between rocks, oceans and the atmosphere. Comparing these
 reconstructions with proxy records constrains Earth-system sensitivity, which is the
 long-term warming caused by a doubling of CO2 [@Park2011; @Royer2014].
-GeocarbPrecalibration.jl is a Julia [@Bezanson2017] implementation of the
+GEOCARBSULF.jl is a Julia [@Bezanson2017] implementation of the
 GEOCARBSULFvolc model [@Berner2004; @Berner2006a; @Berner2006b; @Berner2008] together with
 the Latin-hypercube *precalibration* workflow of @Wong2021. That workflow samples 56
 uncertain constant parameters and 12 uncertain time series. It runs the model for each
@@ -55,7 +55,7 @@ reproduces the paper, but it is hard to extend, test, parallelise or reuse:
 - results depend on the execution path;
 - there are no automated tests.
 
-GeocarbPrecalibration.jl gives the same model and workflow as one documented Julia
+GEOCARBSULF.jl gives the same model and workflow as one documented Julia
 package for researchers in paleoclimate and Earth-system science:
 
 - experiments are declared in TOML files;

@@ -1,12 +1,12 @@
 """
 Figures of the GEOCARB precalibration analysis, drawn with Makie. Loaded automatically
-by `using GeocarbPrecalibration, CairoMakie` (or any other Makie backend). Save a
+by `using GEOCARBSULF, CairoMakie` (or any other Makie backend). Save a
 figure with `save("figure.pdf", fig)`.
 """
 module GeocarbMakieExt
 
-using GeocarbPrecalibration
-using GeocarbPrecalibration:
+using GEOCARBSULF
+using GEOCARBSULF:
     PrecalibrationResult,
     ProxyData,
     Windows,
@@ -27,7 +27,7 @@ using GeocarbPrecalibration:
     datapath,
     update_params,
     parameter_units
-import GeocarbPrecalibration:
+import GEOCARBSULF:
     plot_model_vs_proxy,
     plot_deltaT2X_distributions,
     plot_deltaT2X_experiments,
@@ -112,9 +112,7 @@ function plot_deltaT2X_experiments(results::AbstractDict{<:AbstractString,Precal
     fig = Figure(; size=(450, 120 + 30 * length(names)))
     ax = Axis(fig[1, 1]; xlabel="ΔT₂ₓ [°C]", yticks=(1:length(names), names))
     for (i, nm) in enumerate(names)
-        q = GeocarbPrecalibration.Statistics.quantile(
-            constant_column(results[nm], :deltaT2X), [0.05, 0.25, 0.5, 0.75, 0.95]
-        )
+        q = GEOCARBSULF.Statistics.quantile(constant_column(results[nm], :deltaT2X), [0.05, 0.25, 0.5, 0.75, 0.95])
         lines!(ax, [q[1], q[5]], [i, i]; color=:gray, linewidth=1.5)
         lines!(ax, [q[2], q[4]], [i, i]; color=:black, linewidth=4)
         scatter!(ax, [q[3]], [i]; color=:white, strokecolor=:black, strokewidth=1.5, markersize=9)

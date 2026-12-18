@@ -45,9 +45,9 @@ jobs:
         run: |
           julia --project=docs --color=yes -e '
             using Documenter: DocMeta, doctest
-            using GeocarbPrecalibration
-            DocMeta.setdocmeta!(GeocarbPrecalibration, :DocTestSetup, :(using GeocarbPrecalibration); recursive = true)
-            doctest(GeocarbPrecalibration; manual = false)'
+            using GEOCARBSULF
+            DocMeta.setdocmeta!(GEOCARBSULF, :DocTestSetup, :(using GEOCARBSULF); recursive = true)
+            doctest(GEOCARBSULF; manual = false)'
       - name: Build (with manual doctests) and deploy
         run: julia --project=docs --color=yes docs/make.jl
         env:

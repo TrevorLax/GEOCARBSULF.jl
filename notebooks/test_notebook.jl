@@ -17,7 +17,7 @@
 # 2. instantiates the package and notebook environments there with this Julia;
 # 3. runs every cell of notebooks/tour.jl as a notebook (Literate.notebook with
 #    execute = true: figures are rendered, as in Jupyter) and fails on the first error;
-# 4. checks that notebooks/GeocarbPrecalibration_tour.ipynb is up to date with tour.jl
+# 4. checks that notebooks/GEOCARBSULF_tour.ipynb is up to date with tour.jl
 #    (same cells), if it exists.
 #
 # Quick mode sets GEOCARB_NOTEBOOK_FAST=true, which the notebook reads in its Settings
@@ -106,7 +106,7 @@ function main()
     cmd = addenv(`$JULIA --project=$nb -e $run_code`, "GEOCARB_NOTEBOOK_FAST" => FULL ? "false" : "true")
     ok = ok && step("run every cell of the notebook", cmd)
 
-    committed = joinpath(SRC, "notebooks", "GeocarbPrecalibration_tour.ipynb")
+    committed = joinpath(SRC, "notebooks", "GEOCARBSULF_tour.ipynb")
     stale = false
     if isfile(committed)
         check_code = """
@@ -124,7 +124,7 @@ function main()
             """
         stale = !step("committed notebook up to date", `$JULIA --project=$nb -e $check_code`)
     else
-        println("\n== committed notebook: notebooks/GeocarbPrecalibration_tour.ipynb not found; run notebooks/build.jl")
+        println("\n== committed notebook: notebooks/GEOCARBSULF_tour.ipynb not found; run notebooks/build.jl")
     end
 
     println()

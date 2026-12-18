@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: >-
   If you use this software, please cite it as below, together with Wong et al. (2021)
   for the model and the precalibration method.
-title: "GeocarbPrecalibration.jl: a Julia port of GEOCARB-precalibration"
+title: "GEOCARBSULF.jl: a Julia port of GEOCARB-precalibration"
 type: software
 license: GPL-3.0-or-later
 version: 1.0.0
@@ -20,6 +20,7 @@ keywords:
 authors:
   - given-names: Trevor
     family-names: Lax
+    email: TL8649@rit.edu
     # orcid: "https://orcid.org/0000-0000-0000-0000"
     # affiliation: TODO
   - family-names: Wong

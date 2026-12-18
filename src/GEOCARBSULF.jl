@@ -1,5 +1,5 @@
 """
-    GeocarbPrecalibration
+    GEOCARBSULF
 
 Julia implementation of the GEOCARBSULFvolc long-term carbon-cycle model (Berner 2004,
 2006a/b, 2008; Royer et al. 2014) and of the Latin-hypercube *precalibration*
@@ -20,7 +20,7 @@ The package is organised in layers that only depend on the layers above them:
 Plotting lives in the `GeocarbMakieExt` package extension and is only loaded together
 with a Makie backend (for example `using CairoMakie`).
 """
-module GeocarbPrecalibration
+module GEOCARBSULF
 
 using Dates: Dates
 using Distributions: Distributions, Chisq, LogNormal, Normal, Uniform
@@ -94,7 +94,7 @@ Base.@deprecate validate(o::ModelOptions) validate_options(o) false
 # The public API is every exported name plus the names declared `public` below; nothing
 # else is part of the 1.x contract (CONTRIBUTING.md, "Versioning"). Generic names are
 # public but not exported, so they cannot clash with other packages: use them qualified
-# (`GeocarbPrecalibration.datapath`) or import them (`using GeocarbPrecalibration: datapath`).
+# (`GEOCARBSULF.datapath`) or import them (`using GEOCARBSULF: datapath`).
 # test/quality/test_api.jl compares both lists with test/quality/api/.
 
 # --- parameters -----------------------------------------------------------------

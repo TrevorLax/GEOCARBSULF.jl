@@ -4,11 +4,11 @@
 # starting with `# ` are Markdown, everything else is code).
 #
 #   julia --project=notebooks notebooks/build.jl
-#       writes notebooks/GeocarbPrecalibration_tour.ipynb without outputs (commit this
+#       writes notebooks/GEOCARBSULF_tour.ipynb without outputs (commit this
 #       one together with any change to tour.jl; the Notebook CI workflow checks it)
 #
 #   julia --project=notebooks notebooks/build.jl --execute [--hide-home] [--html]
-#       runs every cell (15-30 min) into notebooks/executed/GeocarbPrecalibration_tour.ipynb,
+#       runs every cell (15-30 min) into notebooks/executed/GEOCARBSULF_tour.ipynb,
 #       which git ignores
 #
 # Options (combine freely):
@@ -17,7 +17,7 @@
 #                notebook (paths in tables, logs, versioninfo, R metadata), for example
 #                C:\Users\you\code\... becomes ~\code\...; it does not remove anything
 #                else (machine name in versioninfo, git commit, R and Julia versions)
-#   --html       convert notebooks/executed/GeocarbPrecalibration_tour.ipynb into one
+#   --html       convert notebooks/executed/GEOCARBSULF_tour.ipynb into one
 #                self-contained HTML file next to it, with
 #                `jupyter nbconvert --to html --embed-images` (images embedded as base64)
 #
@@ -53,7 +53,7 @@ using Literate
 using TOML
 
 const NB_DIR = @__DIR__
-const NB_NAME = "GeocarbPrecalibration_tour"
+const NB_NAME = "GEOCARBSULF_tour"
 const NB_SRC = joinpath(NB_DIR, "tour.jl")
 const EXECUTED_DIR = joinpath(NB_DIR, "executed")
 const OPTIONS = ("--execute", "--hide-home", "--html", "--docs-page", "--quick")
@@ -129,7 +129,7 @@ function to_html(notebook::AbstractString)
     return splitext(notebook)[1] * ".html"
 end
 
-"The notebook without outputs, notebooks/GeocarbPrecalibration_tour.ipynb (the committed one)."
+"The notebook without outputs, notebooks/GEOCARBSULF_tour.ipynb (the committed one)."
 function plain_notebook()
     p = Literate.notebook(NB_SRC, NB_DIR; name=NB_NAME, execute=false, credit=false)
     endswith(read(p, String), '\n') || open(io -> write(io, '\n'), p, "a")   # end-of-file-fixer hook
@@ -199,7 +199,7 @@ function run_info_text(; generated, commit, uncommitted, quick, julia, threads, 
     end
     mode = quick ? "**quick mode** (demo-sized results, not for publication)" : "full mode"
     return "This page shows the outputs of one run of the notebook, in $mode, on $generated with " *
-           "GeocarbPrecalibration $package_version at $c, Julia $julia and $threads threads, on " *
+           "GEOCARBSULF $package_version at $c, Julia $julia and $threads threads, on " *
            "$(Sys.KERNEL == :NT ? "Windows" : string(Sys.KERNEL)). " *
            "Levels B and C of Part 2 depend on what that machine had installed (section 2.2 says what ran). " *
            "To run it yourself, download " *

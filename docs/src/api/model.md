@@ -7,7 +7,7 @@ see [Internals](internals.md).
 ## Running the model
 
 ```@autodocs
-Modules = [GeocarbPrecalibration]
+Modules = [GEOCARBSULF]
 Private = false
 Pages = ["src/model/geocarb.jl"]
 Order = [:module, :constant, :type, :function]
@@ -16,7 +16,7 @@ Order = [:module, :constant, :type, :function]
 ## Results and step status
 
 ```@autodocs
-Modules = [GeocarbPrecalibration]
+Modules = [GEOCARBSULF]
 Private = false
 Pages = ["src/model/result.jl"]
 Order = [:module, :constant, :type, :function]
@@ -25,7 +25,7 @@ Order = [:module, :constant, :type, :function]
 ## Package data
 
 ```@autodocs
-Modules = [GeocarbPrecalibration]
+Modules = [GEOCARBSULF]
 Private = false
 Pages = ["src/constants.jl"]
 Order = [:module, :constant, :type, :function]

@@ -61,10 +61,10 @@ function load_result(path::AbstractString)
         throw(
             ArgumentError(
                 if newer
-                    "$path: result file format $v is newer than this version of GeocarbPrecalibration " *
+                    "$path: result file format $v is newer than this version of GEOCARBSULF " *
                     "reads (up to $RESULT_FORMAT_VERSION); update the package"
                 else
-                    "$path: not a GeocarbPrecalibration result file"
+                    "$path: not a GEOCARBSULF result file"
                 end,
             ),
         )

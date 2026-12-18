@@ -17,7 +17,7 @@ f[:GEOG]                                                     # access by Symbol
 # Examples
 
 ```jldoctest
-julia> using GeocarbPrecalibration: datapath
+julia> using GEOCARBSULF: datapath
 
 julia> f = read_time_arrays(datapath("GEOCARB_input_arrays_NewDegassing.csv")).center;
 

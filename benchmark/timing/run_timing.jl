@@ -439,8 +439,8 @@ function family_startup!(s::Session)
                     s,
                     "julia",
                     "S1",
-                    "process + using GeocarbPrecalibration",
-                    `$JULIA --project=$(HARNESS_DIR) --startup-file=no -e "using GeocarbPrecalibration"`,
+                    "process + using GEOCARBSULF",
+                    `$JULIA --project=$(HARNESS_DIR) --startup-file=no -e "using GEOCARBSULF"`,
                 ),
             )
             push!(
@@ -481,8 +481,8 @@ function family_startup!(s::Session)
             s,
             "julia",
             "S1b",
-            "precompile GeocarbPrecalibration (compilecache)",
-            `$JULIA --project=$(HARNESS_DIR) --startup-file=no -e "Base.compilecache(Base.identify_package(\"GeocarbPrecalibration\"))"`;
+            "precompile GEOCARBSULF (compilecache)",
+            `$JULIA --project=$(HARNESS_DIR) --startup-file=no -e "Base.compilecache(Base.identify_package(\"GEOCARBSULF\"))"`;
             notes="package only; dependencies are cached once per depot",
         )
     end

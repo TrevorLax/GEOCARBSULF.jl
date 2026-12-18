@@ -100,15 +100,15 @@ Known quirks are kept for parity and recorded in the improvements document. They
 
 ### 3.1 Package layout
 
-One registered-style package, `GeocarbPrecalibration.jl`. The model core does not depend on the workflow code, so it can be split out later as its own `GEOCARBSULFvolc.jl` (see improvements doc §4).
+One registered-style package, `GEOCARBSULF.jl`. The model core does not depend on the workflow code, so it can be split out later as its own `GEOCARBSULFvolc.jl` (see improvements doc §4).
 
 ```
-GeocarbPrecalibration/
+GEOCARBSULF/
 ├── Project.toml                        # [compat] bounds; no Manifest (package convention)
 ├── reproduce/Project.toml + Manifest.toml   # pinned environment for reproducing the paper runs
 ├── README.md  LICENSE (GPL-3.0)  CITATION.cff  CHANGELOG.md  .gitattributes  .JuliaFormatter.toml
 ├── src/
-│   ├── GeocarbPrecalibration.jl        # module, exports, includes; nothing else
+│   ├── GEOCARBSULF.jl        # module, exports, includes; nothing else
 │   ├── constants.jl                    # named constants: PLEISTOCENE_CO2_PPM=250, O2_MASS_PRESENT=38, O2_PCT_DENOM=143, AGE_MAX=570, ...
 │   ├── parameters/
 │   │   ├── constant_params.jl          # ConstantParams{T}: 56 documented fields, by-name construction
@@ -507,7 +507,7 @@ These need sign-off, ideally from someone who knows the science (the original au
 | D5 | `ChunkedLHS` (memory-bounded) vs faithful `GlobalLHS` as default. | `ChunkedLHS` (improvements §3.3). |
 | D6 | Store covariance draws? | No, but store regeneration keys (improvements §3.2). |
 | D7 | Output format. | JLD2 for full results plus CSV/Arrow summaries (improvements §2). |
-| D8 | Package name: `GeocarbPrecalibration.jl`, or split into `GEOCARBSULFvolc.jl` + workflow now? | Single package now; split once a second consumer of the model appears. |
+| D8 | Package name: `GEOCARBSULF.jl`, or split into `GEOCARBSULFvolc.jl` + workflow now? | Single package now; split once a second consumer of the model appears. |
 | D9 | Licence. | GPL-3.0-or-later (required: the port is a derivative work). Keep the original copyright notices. |
 
 ---

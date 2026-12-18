@@ -27,11 +27,11 @@
 # "Relative difference" is |a − b| / max(|a|, |b|), as in compare.jl. Cells where both
 # values are equal are drawn at 1e-18 and labelled "0".
 
-using GeocarbPrecalibration
+using GEOCARBSULF
 using CairoMakie
 using Statistics
 
-const GPP = GeocarbPrecalibration
+const GPP = GEOCARBSULF
 const MK = CairoMakie.Makie
 
 # colours (reference data-viz palette): Julia / "before any failure" blue,

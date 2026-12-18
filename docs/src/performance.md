@@ -36,11 +36,11 @@ OS, Julia and R versions, BLAS, gfortran flags, power plan and antivirus state).
 `TimerOutputs.@timeit_debug`. They compile to nothing unless switched on:
 
 ```julia
-using GeocarbPrecalibration, TimerOutputs
-TimerOutputs.enable_debug_timings(GeocarbPrecalibration)
+using GEOCARBSULF, TimerOutputs
+TimerOutputs.enable_debug_timings(GEOCARBSULF)
 run_precalibration(cfg; max_parallel = 1)
-GeocarbPrecalibration.TIMER          # the accumulated sections
-TimerOutputs.disable_debug_timings(GeocarbPrecalibration)
+GEOCARBSULF.TIMER          # the accumulated sections
+TimerOutputs.disable_debug_timings(GEOCARBSULF)
 ```
 
 Use them with one thread only: the timer is shared between chunks.

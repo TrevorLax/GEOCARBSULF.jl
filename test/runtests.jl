@@ -9,24 +9,23 @@
 #   julia --project=. -e 'using Pkg; Pkg.test(test_args=["legacy"])'     (alternative to GROUP)
 
 using Test
-using GeocarbPrecalibration
-# public names that are not exported (see src/GeocarbPrecalibration.jl)
-using GeocarbPrecalibration: datapath, accepts, Windows, isfailure
-using GeocarbPrecalibration:
-    Converged, NotConverged, NaNEncountered, RCO2OutOfRange, PresentDayCheckFailed, InvalidState
+using GEOCARBSULF
+# public names that are not exported (see src/GEOCARBSULF.jl)
+using GEOCARBSULF: datapath, accepts, Windows, isfailure
+using GEOCARBSULF: Converged, NotConverged, NaNEncountered, RCO2OutOfRange, PresentDayCheckFailed, InvalidState
 using ForwardDiff
 using HypothesisTests
 using Aqua
 using Documenter
 
 const GROUP = lowercase(get(ENV, "GROUP", isempty(ARGS) ? "all" : ARGS[1]))
-const G = GeocarbPrecalibration
+const G = GEOCARBSULF
 
 include("testutils.jl")
 
 rungroup(g) = GROUP == "all" ? g != "legacy" : GROUP == g
 
-@testset "GeocarbPrecalibration" begin
+@testset "GEOCARBSULF" begin
     if rungroup("unit")
         @testset "model" begin
             include("model/test_numerics.jl")
@@ -77,8 +76,8 @@ rungroup(g) = GROUP == "all" ? g != "legacy" : GROUP == g
     end
     if rungroup("doctests")
         # jldoctest blocks in docstrings; the manual pages are doctested by docs/make.jl
-        DocMeta.setdocmeta!(GeocarbPrecalibration, :DocTestSetup, :(using GeocarbPrecalibration); recursive=true)
-        doctest(GeocarbPrecalibration; manual=false)
+        DocMeta.setdocmeta!(GEOCARBSULF, :DocTestSetup, :(using GEOCARBSULF); recursive=true)
+        doctest(GEOCARBSULF; manual=false)
     end
     if rungroup("legacy")
         include("legacy_comparison/run_comparison.jl")

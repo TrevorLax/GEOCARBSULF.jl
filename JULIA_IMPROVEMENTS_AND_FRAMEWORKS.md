@@ -11,7 +11,7 @@ Companion to `JULIA_REWRITE_PLAN.md`. Sections:
 6. Future scientific extensions
 7. Findings in the Julia port (IDs **J-xx**; all fixed by PR #16)
 
-Line numbers refer to the files as they are in `GEOCARB-precalibration_used_for_rewrite/`. In the `GeocarbPrecalibration` repository these files are in `legacy/R/` and `legacy/fortran/src/`. The 2026-11-25 review re-checked every line number against `legacy/`. Where the number differs, the corrected number is given.
+Line numbers refer to the files as they are in `GEOCARB-precalibration_used_for_rewrite/`. In the `GEOCARBSULF` repository these files are in `legacy/R/` and `legacy/fortran/src/`. The 2026-11-25 review re-checked every line number against `legacy/`. Where the number differs, the corrected number is given.
 
 **Update of 2026-12-04.** PR #16 (merged 2026-11-26) fixed findings J-01 to J-32 and recorded the authors' decisions on F-29 and F-32. Notes marked **[Update]** give the state of `main` after that PR, checked against the code on 2026-12-04; the details of each fix are in `CHANGELOG.md` ("Fixes from the code review of 2026-11-25").
 
@@ -47,7 +47,7 @@ Line numbers refer to the files as they are in `GEOCARB-precalibration_used_for_
    | `legacy_percent_outbound` option | `reject_failed_runs` |
    | `temperature(r, f; T0, include_geog)` | `temperature(r; T0, geog, Ws)`; **[Update]** now `surface_temperature(r; T0, geog, remove_solar)` |
 
-   **[Update]** PR #16 also renamed `update` to `update_params`, and `validate` to `validate_config` (experiment configurations) and `validate_options` (`ModelOptions`). The old names still work when qualified (`GeocarbPrecalibration.update`), with a deprecation warning (J-32).
+   **[Update]** PR #16 also renamed `update` to `update_params`, and `validate` to `validate_config` (experiment configurations) and `validate_options` (`ModelOptions`). The old names still work when qualified (`GEOCARBSULF.update`), with a deprecation warning (J-32).
 
    Several §2 packages were replaced by in-package code (CSV, KDE). Several §3–§5 recommendations are not implemented: `AbstractCarbonModel`, `reproduce/`, PrecompileTools, CompatHelper/TagBot, and DocumenterCitations. Each section below has a **[Status]** note.
 8. **Doc hygiene:**
@@ -162,7 +162,7 @@ Optional core additions: **Arrow.jl** for language-neutral columnar summaries th
 
 | Package | Notes |
 |---|---|
-| **CairoMakie.jl** (Makie ecosystem) | Publication-quality vector PDF/SVG, fine layout control (`GridLayout`), LaTeX labels via `L"..."`. Loaded via `[weakdeps]`/`[extensions]` in `Project.toml`, so `using GeocarbPrecalibration` stays fast and plotting-free. `GLMakie` gives interactive exploration with the same code. |
+| **CairoMakie.jl** (Makie ecosystem) | Publication-quality vector PDF/SVG, fine layout control (`GridLayout`), LaTeX labels via `L"..."`. Loaded via `[weakdeps]`/`[extensions]` in `Project.toml`, so `using GEOCARBSULF` stays fast and plotting-free. `GLMakie` gives interactive exploration with the same code. |
 | Alternative: **Plots.jl** | Simpler and familiar, but less layout control for multi-panel manuscript figures. Makie is the better long-term choice. |
 
 **[Status]** Implemented as described, except that the weak dependency is **`Makie`** itself (`ext/GeocarbMakieExt.jl`, with stubs in `src/plotting.jl`). Users load a backend (CairoMakie or GLMakie) themselves.
@@ -278,7 +278,7 @@ The R code builds a single 20 M-row LHS (≈ 9 GB, F-11) and then evaluates it c
 | Accepted time series | 58 × n × 12 array | JLD2 array with names in metadata | Implemented |
 | Covariances | 58 × 58 × n × 12 (≈ 3.2 GB) | Not stored; regeneration keys stored | Not stored by default; `sample_keys` stored (see §3.2 correction) |
 | Model outputs | main experiments only | All experiments: co2, o2, temp, **status** | Implemented |
-| Run metadata | `run_info_*.txt` (main entry point only) | Embedded provenance: config text, git SHA, package/Julia versions, Manifest hash, threads, timings | Partly: package version, Julia version, git commit (`"unknown"` without `.git`), threads, chunks consumed, config summary, `provenance.toml`. **No Manifest hash.** **[Update]** The active project, the manifest SHA-256 and the dependency versions are now recorded (`environment_provenance`, J-05), along with `started`, `finished`, `wall_seconds` and `max_parallel`. Per-stage timings are **not** saved: the `@timeit_debug` sections compile to nothing unless debug timings are switched on, and then they accumulate in the global `GeocarbPrecalibration.TIMER`, not in the result. |
+| Run metadata | `run_info_*.txt` (main entry point only) | Embedded provenance: config text, git SHA, package/Julia versions, Manifest hash, threads, timings | Partly: package version, Julia version, git commit (`"unknown"` without `.git`), threads, chunks consumed, config summary, `provenance.toml`. **No Manifest hash.** **[Update]** The active project, the manifest SHA-256 and the dependency versions are now recorded (`environment_provenance`, J-05), along with `started`, `finished`, `wall_seconds` and `max_parallel`. Per-stage timings are **not** saved: the `@timeit_debug` sections compile to nothing unless debug timings are switched on, and then they accumulate in the global `GEOCARBSULF.TIMER`, not in the result. |
 
 Each run writes into its own directory, e.g. `results/<experiment>/<tag>__<timestamp>/`. That removes the `file.copy` renames and the risk of overwriting (F-18).
 
@@ -326,7 +326,7 @@ Reuse saved model outputs instead of re-running hindcasts (F-17b). Compute quant
 
    **[Status — partly]** The engine also writes and reads checkpoints itself, and the input readers live in `src/io/`. **[Update]** Checkpoint handling (manifest, fingerprints, atomic writes) is now in its own file, `src/precalibration/checkpoints.jl`, called from `run.jl`.
 
-5. **Split the package when it pays off.** Once a second project wants just the model, move `src/model` and `src/parameters` into `GEOCARBSULFvolc.jl` and have `GeocarbPrecalibration.jl` depend on it. The plan's internal boundaries make this mostly a file move.
+5. **Split the package when it pays off.** Once a second project wants just the model, move `src/model` and `src/parameters` into `GEOCARBSULFvolc.jl` and have `GEOCARBSULF.jl` depend on it. The plan's internal boundaries make this mostly a file move.
 
 6. **AD-readiness.** Parametric `T` everywhere, no `Float64` hard-coding in the model, and `nanpow`/`nanlog` written generically. `ForwardDiff.gradient` through `run_geocarb` should then work out of the box, which enables HMC/NUTS calibration (§6) and gradient-based sensitivity analysis. Note that the damped Newton solve with a step-size stopping rule makes derivatives only approximately consistent. For AD work, consider an implicit-function-theorem derivative of the converged root, or a tighter tolerance.
 

@@ -3,8 +3,8 @@
 #   julia --project=. -e 'using Pkg; Pkg.add("JET")'   (or install it globally)
 #   julia --project=. test/jet.jl
 using JET
-using GeocarbPrecalibration
-using GeocarbPrecalibration: datapath
+using GEOCARBSULF
+using GEOCARBSULF: datapath
 table = read_prior_table(datapath("GEOCARB_input_summaries_calib_all.csv"))
 f = read_time_arrays(datapath("GEOCARB_input_arrays_NewDegassing.csv")).center
 p = mean_constants(table)

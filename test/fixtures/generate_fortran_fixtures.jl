@@ -12,8 +12,8 @@
 # contain inputs *and* outputs, so the golden test needs no random numbers and no
 # Fortran compiler. Existing files with the same label are overwritten.
 
-using GeocarbPrecalibration
-using GeocarbPrecalibration: write_csv, StableRNG, datapath
+using GEOCARBSULF
+using GEOCARBSULF: write_csv, StableRNG, datapath
 include(joinpath(@__DIR__, "..", "legacy_comparison", "fortran_ffi.jl"))
 
 length(ARGS) >= 2 || error("usage: generate_fortran_fixtures.jl LIBDIR LABEL [N]")
@@ -42,7 +42,7 @@ for i in 1:N
     end
     f = copy(tp.center)
     sample_time_forcings!(rng, f, sampler)
-    push!(cases, ("draw$i", GeocarbPrecalibration._constants_from_vector(Float64, v), f, 10))
+    push!(cases, ("draw$i", GEOCARBSULF._constants_from_vector(Float64, v), f, 10))
 end
 pm = mean_constants(table)
 push!(cases, ("huge_sensitivity", update_params(pm; deltaT2X=50.0), tp.center, 10))

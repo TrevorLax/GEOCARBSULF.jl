@@ -9,9 +9,9 @@
 include(joinpath(@__DIR__, "..", "lib", "common.jl"))
 job = read_job(ARGS[1])
 w = RawWriter(job)
-using GeocarbPrecalibration
-using GeocarbPrecalibration: StableRNG, transform_unit, quantile_from_cdf, datapath
-const GP = GeocarbPrecalibration
+using GEOCARBSULF
+using GEOCARBSULF: StableRNG, transform_unit, quantile_from_cdf, datapath
+const GP = GEOCARBSULF
 using Distributions: Chisq
 include_legacy_helpers()
 

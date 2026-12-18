@@ -5,7 +5,7 @@
 include(joinpath(@__DIR__, "..", "lib", "common.jl"))
 job = read_job(ARGS[1])
 w = RawWriter(job)
-using GeocarbPrecalibration
+using GEOCARBSULF
 
 n = jint(job, "io_n")
 tmp = jstr(job, "tmp_dir");

@@ -3,8 +3,8 @@
 # `run_geocarb_`; every argument is passed by reference.
 
 using Libdl
-using GeocarbPrecalibration
-using GeocarbPrecalibration: forcing_matrix
+using GEOCARBSULF
+using GEOCARBSULF: forcing_matrix
 
 # x87 precision ---------------------------------------------------------------------
 # Some builds of the Fortran do part of their maths in the x87 unit. With Rtools'

@@ -32,10 +32,10 @@
 # information.
 
 using Test
-using GeocarbPrecalibration
-using GeocarbPrecalibration: @sprintf, parse_number, quantile_from_cdf, _legacy_percent_outbound_shifted
-using GeocarbPrecalibration: datapath
-const GP = GeocarbPrecalibration
+using GEOCARBSULF
+using GEOCARBSULF: @sprintf, parse_number, quantile_from_cdf, _legacy_percent_outbound_shifted
+using GEOCARBSULF: datapath
+const GP = GEOCARBSULF
 include(joinpath(@__DIR__, "fortran_ffi.jl"))
 
 # Default tolerances: test/tolerances.toml is the single source (the golden-master test
