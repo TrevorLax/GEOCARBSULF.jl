@@ -84,7 +84,7 @@ GitHub Actions (`.github/workflows/`) runs on every push and pull request:
 
 | workflow | check name | what |
 |:--|:--|:--|
-| `CI.yml` | CI result | `Pkg.test()` on Linux, macOS and Windows × Julia 1.13 (the `[compat]` floor) and 1, plus 4 threads and the pre-release (allowed to fail); coverage to Codecov. Includes the `regression` golden test, so every platform is checked against the Fortran output |
+| `CI.yml` | CI result | `Pkg.test()` on Linux and Windows × Julia 1.13 (the `[compat]` floor) and 1, plus 4 threads and the pre-release (allowed to fail); coverage to Codecov. Includes the `regression` golden test, so both platforms are checked against the Fortran output |
 | `Legacy.yml` | Legacy comparison | on a pinned toolchain (`ubuntu-24.04`, R 4.6.1, dated CRAN snapshot): builds the original Fortran with gfortran, runs the unmodified R code and `run_comparison.jl`, then regenerates the golden fixtures from that Fortran and runs the golden test on them; report in the job summary, all output as an artifact |
 | `Docs.yml` | Documentation | docstring doctests, then `docs/make.jl` (manual doctests, strict cross-references), deployed to GitHub Pages from `main` (dev), tags (stable) and pull requests (previews) |
 | `Format.yml` | Formatting | BlueStyle, with the JuliaFormatter 2.x pinned in `tools/format` (the same as the pre-commit hook) |
@@ -108,5 +108,5 @@ The live comparison is meant to be temporary. To drop it:
    `legacy-comparison` hook in `.pre-commit-config.yaml`;
 2. remove *Legacy comparison* from the required checks of `main`;
 3. keep `test/regression`, `test/fixtures/fortran/` and `test/tolerances.toml`. They keep pinning the model to
-   the original Fortran output on every platform, without R. `legacy/` and
+   the original Fortran output on Linux and Windows, without R. `legacy/` and
    `test/legacy_comparison/` can stay so the comparison can still be run by hand.
